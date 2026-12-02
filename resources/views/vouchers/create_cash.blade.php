@@ -375,7 +375,10 @@
 
     <datalist id="glCodesList">
         @foreach ($expenseAndAssetAccounts as $acc)
-            <option value="{{ $acc->account_code }}">{{ $acc->account_name }}</option>
+            @php $codeNum = (int) $acc->account_code; @endphp
+            @if ($codeNum >= 130 && $codeNum <= 140)
+                <option value="{{ $acc->account_code }}">{{ $acc->account_name }}</option>
+            @endif
         @endforeach
     </datalist>
 
