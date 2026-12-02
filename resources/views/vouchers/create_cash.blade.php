@@ -149,22 +149,15 @@
                         </div>
                     </div>
 
-                    <!-- Bank Account -->
+                    <!-- Bank Account (Line-by-line selected Cash/Bank Codes 130-140 excl. 131) -->
                     <div class="row g-2 mt-2 pt-2 border-top">
                         <input type="hidden" id="cash_type" name="cash_type" value="{{ old('cash_type', 'bank_payment') }}">
+                        <input type="hidden" id="bank_account_id" name="bank_account_id" value="{{ old('bank_account_id') }}">
                         <div class="col-12" id="bankAccountCol">
-                            <label for="bank_account_id" class="v-label">Bank Account <span class="text-danger">*</span></label>
-                            <select class="form-select v-select" id="bank_account_id" name="bank_account_id" onchange="updatePreview()">
-                                <option value="">-- Select Bank Account --</option>
-                                @foreach ($bankAccounts as $ba)
-                                    <option value="{{ $ba->id }}"
-                                            data-code="{{ $ba->chartOfAccount?->account_code ?? '101020' }}"
-                                            data-name="{{ $ba->bank_name }} - {{ $ba->account_number }}"
-                                            @selected(old('bank_account_id') == $ba->id)>
-                                        {{ $ba->bank_name }} - {{ $ba->account_number }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            <div class="v-label mb-1">CASH / BANK ACCOUNTS (Selected Codes 130–140, excl. 131)</div>
+                            <div id="selectedCashCodesBox" class="border rounded bg-light p-2 small text-muted" style="min-height: 36px;">
+                                No cash/bank code (130–140, excl. 131) selected yet.
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -417,21 +410,6 @@ const coaById = {
 };
 
 function toggleCashFields() {
-    const type = document.getElementById('cash_type').value;
-    const bankCol = document.getElementById('bankAccountCol');
-    const chequeMeta = document.getElementById('chequeMetaRows');
-    const bankSelect = document.getElementById('bank_account_id');
-
-    if (type.startsWith('bank_')) {
-        bankCol.style.display = 'block';
-        chequeMeta.style.display = 'block';
-        bankSelect.setAttribute('required', 'required');
-    } else {
-        bankCol.style.display = 'none';
-        chequeMeta.style.display = 'none';
-        bankSelect.removeAttribute('required');
-        bankSelect.value = '';
-    }
     updatePreview();
 }
 
@@ -567,18 +545,27 @@ function updatePreview() {
         }
     });
 
-    // Update offsetting Cash/Bank row
-    if (type.startsWith('cash_')) {
-        document.getElementById('offsetGla').textContent = '101010';
-        document.getElementById('offsetAccountName').textContent = '101010-Cash in Hand (Auto-Balanced)';
-    } else {
-        const bankSel = document.getElementById('bank_account_id');
-        const opt = bankSel.options[bankSel.selectedIndex];
-        const code = opt && opt.value ? (opt.getAttribute('data-code') || '101020') : '101020';
-        const name = opt && opt.value ? opt.getAttribute('data-name') : 'Cash in Bank';
-        document.getElementById('offsetGla').textContent = code;
-        document.getElementById('offsetAccountName').textContent = code + '-' + name + ' (Auto-Balanced)';
+    // Update line-by-line Cash/Bank Codes (130-140 excl. 131) in header
+    const cashLines = [];
+    document.querySelectorAll('.cash-entry-row').forEach((row) => {
+        const code = (row.querySelector('.coa-code-input')?.value || '').trim();
+        const num = parseInt(code, 10);
+        if (!isNaN(num) && num >= 130 && num <= 140 && num !== 131) {
+            const name = row.querySelector('.gl-name-input')?.value || code;
+            const part = row.querySelector('.particulars-input')?.value || '';
+            cashLines.push(`<div class="text-dark fw-semibold"><span class="font-monospace text-primary">${code}</span> — ${name}${part ? ' <span class="text-success">(' + part + ')</span>' : ''}</div>`);
+        }
+    });
+    const cashBox = document.getElementById('selectedCashCodesBox');
+    if (cashBox) {
+        cashBox.innerHTML = cashLines.length > 0
+            ? cashLines.join('')
+            : '<span class="text-muted">No cash/bank code (130–140, excl. 131) selected yet.</span>';
     }
+
+    // Update offsetting Cash/Bank row
+    document.getElementById('offsetGla').textContent = '101020';
+    document.getElementById('offsetAccountName').textContent = '101020-Cash in Bank (Auto-Balanced)';
 
     if (isPayment) {
         document.getElementById('offsetDebit').textContent = '0.00';

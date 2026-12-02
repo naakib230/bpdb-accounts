@@ -23,6 +23,8 @@
     @endforeach
 </datalist>
 
+<datalist id="costCenterBankAccountsList"></datalist>
+
 <!-- Add Contractor / Fuel Contractor Modal -->
 <div class="modal fade" id="addContractorModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -77,6 +79,34 @@
 
 <script>
 let activeParticularsRow = null;
+const allBankAccountsData = @json($bankAccounts ?? []);
+
+function refreshBankAccountsDatalist() {
+    const ccId = document.getElementById('cost_center_id')?.value;
+    const dl = document.getElementById('costCenterBankAccountsList');
+    if (!dl) return;
+    dl.innerHTML = '';
+
+    const filtered = ccId
+        ? allBankAccountsData.filter(b => String(b.cost_center_id) === String(ccId))
+        : allBankAccountsData;
+
+    const listToUse = filtered.length > 0 ? filtered : allBankAccountsData;
+    listToUse.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = `${b.bank_name} - ${b.account_number}`;
+        opt.textContent = b.account_title || '';
+        dl.appendChild(opt);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    refreshBankAccountsDatalist();
+    const ccSel = document.getElementById('cost_center_id');
+    if (ccSel) {
+        ccSel.addEventListener('change', refreshBankAccountsDatalist);
+    }
+});
 
 function applyParticularsCondition(row, rawCode) {
     const particularsInput = row.querySelector('.particulars-input');
@@ -127,6 +157,14 @@ function applyParticularsCondition(row, rawCode) {
     if (!isNaN(num) && num >= 901 && num <= 925) {
         particularsInput.setAttribute('list', 'particulars901to925List');
         particularsInput.placeholder = 'Type Office Code or Employee...';
+        return;
+    }
+
+    // 5. 130 to 140 (excluding 131) -> Cost Center Assigned Bank Accounts
+    if (!isNaN(num) && num >= 130 && num <= 140 && num !== 131) {
+        refreshBankAccountsDatalist();
+        particularsInput.setAttribute('list', 'costCenterBankAccountsList');
+        particularsInput.placeholder = 'Select Assigned Bank A/C...';
         return;
     }
 

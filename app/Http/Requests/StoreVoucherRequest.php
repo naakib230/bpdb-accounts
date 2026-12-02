@@ -39,7 +39,7 @@ class StoreVoucherRequest extends FormRequest
             'date'                          => ['required', 'date'],
             'cash_type'                     => ['required', 'in:cash_payment,cash_receipt,bank_payment,bank_receipt'],
             'cost_center_id'                => ['required', 'exists:cost_centers,id'],
-            'bank_account_id'               => ['nullable', 'required_if:cash_type,bank_payment,bank_receipt', 'exists:bank_accounts,id'],
+            'bank_account_id'               => ['nullable', 'exists:bank_accounts,id'],
             'cheque_number'                 => ['nullable', 'string', 'max:50'],
             'cheque_date'                   => ['nullable', 'date'],
             'payee_payer_name'              => ['nullable', 'string', 'max:191'],
