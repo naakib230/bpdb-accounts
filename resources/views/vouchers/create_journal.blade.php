@@ -211,8 +211,7 @@
                                     <input type="hidden" name="entries[{{ $i }}][gla_code]" class="gla-input" value="">
                                 </td>
                                 <td>
-                                    <input type="text" class="form-control form-control-sm bg-light gl-name-input fw-semibold mb-1" placeholder="Auto-filled G/L A/C Name" readonly>
-                                    <input type="text" name="entries[{{ $i }}][line_narration]" class="form-control form-control-sm" placeholder="Line narration (optional)">
+                                    <input type="text" class="form-control form-control-sm bg-light gl-name-input fw-semibold" placeholder="Auto-filled G/L A/C Name" readonly>
                                     <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
                                 </td>
                                 <td>
@@ -339,8 +338,7 @@ function addRow() {
             <input type="hidden" name="entries[${rowIndex}][gla_code]" class="gla-input" value="">
         </td>
         <td>
-            <input type="text" class="form-control form-control-sm bg-light gl-name-input fw-semibold mb-1" placeholder="Auto-filled G/L A/C Name" readonly>
-            <input type="text" name="entries[${rowIndex}][line_narration]" class="form-control form-control-sm" placeholder="Line narration (optional)">
+            <input type="text" class="form-control form-control-sm bg-light gl-name-input fw-semibold" placeholder="Auto-filled G/L A/C Name" readonly>
             <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
         </td>
         <td>
