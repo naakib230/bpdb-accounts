@@ -257,7 +257,12 @@
                                     <input type="number" step="0.01" min="0" name="entries[{{ $i }}][credit_amount]" class="form-control form-control-sm text-end credit-input" placeholder="0.00" oninput="calculateTotals(this, 'credit')">
                                 </td>
                                 <td>
-                                    <input type="text" name="entries[{{ $i }}][other_office_name]" class="form-control form-control-sm particulars-input" placeholder="Particulars (optional)" autocomplete="off">
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" name="entries[{{ $i }}][other_office_name]" class="form-control form-control-sm particulars-input" placeholder="Particulars (optional)" autocomplete="off">
+                                        <button type="button" class="btn btn-outline-primary add-contractor-btn d-none" onclick="openContractorModal(this)" title="Add New Contractor">
+                                            <i class="fa-solid fa-plus"></i>
+                                        </button>
+                                    </div>
                                 </td>
                                 <td class="text-center">
                                     <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeRow(this)" disabled title="Remove">
@@ -347,6 +352,8 @@
             <option value="{{ $emp->erp_no ? $emp->erp_no . ' - ' : '' }}{{ $emp->name }}">{{ $emp->designation ?? $emp->name_bn }} (Employee)</option>
         @endforeach
     </datalist>
+
+    @include('vouchers._contractor_modal_and_datalists')
 </div>
 @endsection
 
@@ -384,17 +391,9 @@ function onCoaCodeInput(inputEl) {
     const nameInput = row.querySelector('.gl-name-input');
     if (nameInput) nameInput.value = acc ? acc.name : '';
 
-    // Conditional Particulars for codes 901 to 925
-    const particularsInput = row.querySelector('.particulars-input');
-    if (particularsInput) {
-        const num = parseInt(val, 10);
-        if (!isNaN(num) && num >= 901 && num <= 925) {
-            particularsInput.setAttribute('list', 'particulars901to925List');
-            particularsInput.placeholder = 'Type Office Code or Employee...';
-        } else {
-            particularsInput.removeAttribute('list');
-            particularsInput.placeholder = 'Particulars (optional)';
-        }
+    // Conditional Particulars
+    if (typeof applyParticularsCondition === 'function') {
+        applyParticularsCondition(row, val);
     }
 
     checkRowBudget(row);
@@ -421,7 +420,12 @@ function addRow() {
             <input type="number" step="0.01" min="0" name="entries[${rowIndex}][credit_amount]" class="form-control form-control-sm text-end credit-input" placeholder="0.00" oninput="calculateTotals(this, 'credit')">
         </td>
         <td>
-            <input type="text" name="entries[${rowIndex}][other_office_name]" class="form-control form-control-sm particulars-input" placeholder="Particulars (optional)" autocomplete="off">
+            <div class="input-group input-group-sm">
+                <input type="text" name="entries[${rowIndex}][other_office_name]" class="form-control form-control-sm particulars-input" placeholder="Particulars (optional)" autocomplete="off">
+                <button type="button" class="btn btn-outline-primary add-contractor-btn d-none" onclick="openContractorModal(this)" title="Add New Contractor">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
         </td>
         <td class="text-center">
             <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeRow(this)" title="Remove">

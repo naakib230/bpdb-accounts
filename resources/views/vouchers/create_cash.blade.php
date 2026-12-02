@@ -289,7 +289,12 @@
                                 <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-credit" placeholder="0.00" oninput="onCashLineAmount(this)">
                             </td>
                             <td>
-                                <input type="text" name="entries[0][other_office_name]" class="form-control form-control-sm particulars-input" placeholder="Particulars (optional)" autocomplete="off">
+                                <div class="input-group input-group-sm">
+                                    <input type="text" name="entries[0][other_office_name]" class="form-control form-control-sm particulars-input" placeholder="Particulars (optional)" autocomplete="off">
+                                    <button type="button" class="btn btn-outline-primary add-contractor-btn d-none" onclick="openContractorModal(this)" title="Add New Contractor">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </button>
+                                </div>
                             </td>
                             <input type="hidden" name="entries[0][amount]" class="line-amount-hidden" value="0">
                             <td class="text-center">
@@ -388,6 +393,8 @@
             <option value="{{ $emp->erp_no ? $emp->erp_no . ' - ' : '' }}{{ $emp->name }}">{{ $emp->designation ?? $emp->name_bn }} (Employee)</option>
         @endforeach
     </datalist>
+
+    @include('vouchers._contractor_modal_and_datalists')
 </div>
 @endsection
 
@@ -444,17 +451,9 @@ function onCoaCodeInput(inputEl) {
     const nameInput = row.querySelector('.gl-name-input');
     if (nameInput) nameInput.value = acc ? acc.name : '';
 
-    // Conditional Particulars for codes 901 to 925
-    const particularsInput = row.querySelector('.particulars-input');
-    if (particularsInput) {
-        const num = parseInt(val, 10);
-        if (!isNaN(num) && num >= 901 && num <= 925) {
-            particularsInput.setAttribute('list', 'particulars901to925List');
-            particularsInput.placeholder = 'Type Office Code or Employee...';
-        } else {
-            particularsInput.removeAttribute('list');
-            particularsInput.placeholder = 'Particulars (optional)';
-        }
+    // Conditional Particulars
+    if (typeof applyParticularsCondition === 'function') {
+        applyParticularsCondition(row, val);
     }
 
     checkRowBudget(row);
@@ -476,7 +475,14 @@ function addCashEntryRow() {
         </td>
         <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-debit" placeholder="0.00" oninput="onCashLineAmount(this)"></td>
         <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-credit" placeholder="0.00" oninput="onCashLineAmount(this)"></td>
-        <td><input type="text" name="entries[${cashRowIdx}][other_office_name]" class="form-control form-control-sm particulars-input" placeholder="Particulars (optional)" autocomplete="off"></td>
+        <td>
+            <div class="input-group input-group-sm">
+                <input type="text" name="entries[${cashRowIdx}][other_office_name]" class="form-control form-control-sm particulars-input" placeholder="Particulars (optional)" autocomplete="off">
+                <button type="button" class="btn btn-outline-primary add-contractor-btn d-none" onclick="openContractorModal(this)" title="Add New Contractor">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
+        </td>
         <input type="hidden" name="entries[${cashRowIdx}][amount]" class="line-amount-hidden" value="0">
         <td class="text-center">
             <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeCashRow(this)" title="Remove">

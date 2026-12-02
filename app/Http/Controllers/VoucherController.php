@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\BankAccount;
 use App\Models\Budget;
 use App\Models\ChartOfAccount;
+use App\Models\Contractor;
 use App\Models\CostCenter;
 use App\Models\FiscalYear;
 use App\Models\User;
@@ -96,6 +97,8 @@ class VoucherController extends Controller
         $periods = $currentFy ? $currentFy->periods()->where('status', 'open')->get() : collect();
         $templates = VoucherTemplate::where('voucher_type', 'cash_voucher')->orderBy('name')->get();
         $employees = User::where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_bn', 'erp_no', 'designation']);
+        $generalContractors = Contractor::where('type', 'general')->orderBy('name')->get();
+        $fuelContractors = Contractor::where('type', 'fuel')->orderBy('name')->get();
 
         return view('vouchers.create_cash', compact(
             'costCenters',
@@ -105,7 +108,9 @@ class VoucherController extends Controller
             'currentFy',
             'periods',
             'templates',
-            'employees'
+            'employees',
+            'generalContractors',
+            'fuelContractors'
         ));
     }
 
@@ -135,8 +140,10 @@ class VoucherController extends Controller
         $periods = $currentFy ? $currentFy->periods()->where('status', 'open')->get() : collect();
         $templates = VoucherTemplate::where('voucher_type', 'journal_voucher')->orderBy('name')->get();
         $employees = User::where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_bn', 'erp_no', 'designation']);
+        $generalContractors = Contractor::where('type', 'general')->orderBy('name')->get();
+        $fuelContractors = Contractor::where('type', 'fuel')->orderBy('name')->get();
 
-        return view('vouchers.create_journal', compact('costCenters', 'accounts', 'currentFy', 'periods', 'templates', 'employees'));
+        return view('vouchers.create_journal', compact('costCenters', 'accounts', 'currentFy', 'periods', 'templates', 'employees', 'generalContractors', 'fuelContractors'));
     }
 
     public function storeJournal(StoreVoucherRequest $request): RedirectResponse
@@ -317,5 +324,59 @@ class VoucherController extends Controller
         AuditLog::log('DELETE_VOUCHER_TEMPLATE', "ভাউচার টেমপ্লেট '{$name}' মুছে ফেলা হয়েছে।");
 
         return response()->json(['success' => true]);
+    }
+
+    public function storeContractor(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name'                  => ['required', 'string', 'max:191'],
+            'type'                  => ['required', 'in:general,fuel'],
+            'tin_no'                => ['nullable', 'string', 'max:50'],
+            'bin_no'                => ['nullable', 'string', 'max:50'],
+            'phone'                 => ['nullable', 'string', 'max:50'],
+            'address'               => ['nullable', 'string', 'max:255'],
+            'confirm_duplicate_tin' => ['nullable', 'boolean'],
+        ]);
+
+        // 1. Duplicate BIN check -> strictly blocked
+        if (! empty($data['bin_no'])) {
+            $binExists = Contractor::where('bin_no', trim($data['bin_no']))->exists();
+            if ($binExists) {
+                return response()->json([
+                    'success' => false,
+                    'code'    => 'DUPLICATE_BIN',
+                    'message' => 'এই BIN নম্বরটি ইতোমধ্যে বিদ্যমান। ডুপ্লিকেট BIN দিয়ে কন্ট্রাক্টর যোগ করা যাবে না।',
+                ], 422);
+            }
+        }
+
+        // 2. Duplicate TIN check -> warn first, allow if confirmed
+        if (! empty($data['tin_no']) && ! $request->boolean('confirm_duplicate_tin')) {
+            $tinExists = Contractor::where('tin_no', trim($data['tin_no']))->exists();
+            if ($tinExists) {
+                return response()->json([
+                    'success' => false,
+                    'code'    => 'DUPLICATE_TIN',
+                    'message' => 'এই TIN নম্বরটি ইতোমধ্যে বিদ্যমান। আপনি কি তবুও এই কন্ট্রাক্টর যোগ করতে চান?',
+                ], 409);
+            }
+        }
+
+        $contractor = Contractor::create([
+            'name'       => trim($data['name']),
+            'type'       => $data['type'],
+            'tin_no'     => ! empty($data['tin_no']) ? trim($data['tin_no']) : null,
+            'bin_no'     => ! empty($data['bin_no']) ? trim($data['bin_no']) : null,
+            'phone'      => ! empty($data['phone']) ? trim($data['phone']) : null,
+            'address'    => ! empty($data['address']) ? trim($data['address']) : null,
+            'created_by' => Auth::id(),
+        ]);
+
+        AuditLog::log('CREATE_CONTRACTOR', "নতুন কন্ট্রাক্টর '{$contractor->name}' ({$contractor->type}) যোগ করা হয়েছে।");
+
+        return response()->json([
+            'success'    => true,
+            'contractor' => $contractor,
+        ]);
     }
 }

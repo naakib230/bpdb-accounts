@@ -40,6 +40,7 @@ Route::middleware('auth')->group(function () {
     // Vouchers (Cash Voucher & Journal Voucher)
     Route::get('/vouchers', [VoucherController::class, 'index'])->name('vouchers.index');
     Route::get('/vouchers/budget-check', [VoucherController::class, 'checkBudget'])->name('vouchers.budget_check');
+    Route::post('/contractors', [VoucherController::class, 'storeContractor'])->name('contractors.store');
     Route::post('/vouchers/templates', [VoucherController::class, 'storeTemplate'])->name('vouchers.templates.store');
     Route::delete('/vouchers/templates/{template}', [VoucherController::class, 'destroyTemplate'])->name('vouchers.templates.destroy');
     Route::get('/vouchers/create/cash', [VoucherController::class, 'createCash'])->name('vouchers.create_cash');
