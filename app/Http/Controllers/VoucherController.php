@@ -10,6 +10,7 @@ use App\Models\Budget;
 use App\Models\ChartOfAccount;
 use App\Models\CostCenter;
 use App\Models\FiscalYear;
+use App\Models\User;
 use App\Models\Voucher;
 use App\Models\VoucherEntry;
 use App\Models\VoucherTemplate;
@@ -94,6 +95,7 @@ class VoucherController extends Controller
 
         $periods = $currentFy ? $currentFy->periods()->where('status', 'open')->get() : collect();
         $templates = VoucherTemplate::where('voucher_type', 'cash_voucher')->orderBy('name')->get();
+        $employees = User::where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_bn', 'erp_no', 'designation']);
 
         return view('vouchers.create_cash', compact(
             'costCenters',
@@ -102,7 +104,8 @@ class VoucherController extends Controller
             'expenseAndAssetAccounts',
             'currentFy',
             'periods',
-            'templates'
+            'templates',
+            'employees'
         ));
     }
 
@@ -131,8 +134,9 @@ class VoucherController extends Controller
         $accounts = ChartOfAccount::leaf()->orderBy('account_code')->get();
         $periods = $currentFy ? $currentFy->periods()->where('status', 'open')->get() : collect();
         $templates = VoucherTemplate::where('voucher_type', 'journal_voucher')->orderBy('name')->get();
+        $employees = User::where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_bn', 'erp_no', 'designation']);
 
-        return view('vouchers.create_journal', compact('costCenters', 'accounts', 'currentFy', 'periods', 'templates'));
+        return view('vouchers.create_journal', compact('costCenters', 'accounts', 'currentFy', 'periods', 'templates', 'employees'));
     }
 
     public function storeJournal(StoreVoucherRequest $request): RedirectResponse

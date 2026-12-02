@@ -152,7 +152,7 @@
                     <th style="width: 37%;">G/L A/C Name</th>
                     <th style="width: 15%;">Debit Amount</th>
                     <th style="width: 15%;">Credit Amount</th>
-                    <th style="width: 20%;">Other Offices Name</th>
+                    <th style="width: 20%;">Particulars</th>
                 </tr>
             </thead>
             <tbody>

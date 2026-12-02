@@ -234,7 +234,7 @@
                             <th style="width: 36%;">G/L A/C Name <span class="text-danger">*</span></th>
                             <th style="width: 15%;">Debit Amount</th>
                             <th style="width: 15%;">Credit Amount</th>
-                            <th style="width: 18%;">Other Offices Name</th>
+                            <th style="width: 18%;">Particulars</th>
                             <th style="width: 4%;"></th>
                         </tr>
                     </thead>
@@ -257,7 +257,7 @@
                                     <input type="number" step="0.01" min="0" name="entries[{{ $i }}][credit_amount]" class="form-control form-control-sm text-end credit-input" placeholder="0.00" oninput="calculateTotals(this, 'credit')">
                                 </td>
                                 <td>
-                                    <input type="text" name="entries[{{ $i }}][other_office_name]" class="form-control form-control-sm" placeholder="Other Office (optional)">
+                                    <input type="text" name="entries[{{ $i }}][other_office_name]" class="form-control form-control-sm particulars-input" placeholder="Particulars (optional)" autocomplete="off">
                                 </td>
                                 <td class="text-center">
                                     <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeRow(this)" disabled title="Remove">
@@ -338,6 +338,15 @@
             <option value="{{ $acc->account_code }}">{{ $acc->account_name }}</option>
         @endforeach
     </datalist>
+
+    <datalist id="particulars901to925List">
+        @foreach ($costCenters as $cc)
+            <option value="{{ $cc->code }} - {{ $cc->name }}">{{ $cc->name_bn }} (Office)</option>
+        @endforeach
+        @foreach ($employees as $emp)
+            <option value="{{ $emp->erp_no ? $emp->erp_no . ' - ' : '' }}{{ $emp->name }}">{{ $emp->designation ?? $emp->name_bn }} (Employee)</option>
+        @endforeach
+    </datalist>
 </div>
 @endsection
 
@@ -374,6 +383,20 @@ function onCoaCodeInput(inputEl) {
     row.querySelector('.gla-input').value = acc ? acc.code : val;
     const nameInput = row.querySelector('.gl-name-input');
     if (nameInput) nameInput.value = acc ? acc.name : '';
+
+    // Conditional Particulars for codes 901 to 925
+    const particularsInput = row.querySelector('.particulars-input');
+    if (particularsInput) {
+        const num = parseInt(val, 10);
+        if (!isNaN(num) && num >= 901 && num <= 925) {
+            particularsInput.setAttribute('list', 'particulars901to925List');
+            particularsInput.placeholder = 'Type Office Code or Employee...';
+        } else {
+            particularsInput.removeAttribute('list');
+            particularsInput.placeholder = 'Particulars (optional)';
+        }
+    }
+
     checkRowBudget(row);
 }
 
@@ -398,7 +421,7 @@ function addRow() {
             <input type="number" step="0.01" min="0" name="entries[${rowIndex}][credit_amount]" class="form-control form-control-sm text-end credit-input" placeholder="0.00" oninput="calculateTotals(this, 'credit')">
         </td>
         <td>
-            <input type="text" name="entries[${rowIndex}][other_office_name]" class="form-control form-control-sm" placeholder="Other Office (optional)">
+            <input type="text" name="entries[${rowIndex}][other_office_name]" class="form-control form-control-sm particulars-input" placeholder="Particulars (optional)" autocomplete="off">
         </td>
         <td class="text-center">
             <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeRow(this)" title="Remove">
