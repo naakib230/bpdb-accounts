@@ -164,28 +164,40 @@
                 </div>
             </div>
 
-            <!-- 2. EXPLANATION SECTION (2nd Screenshot Style) -->
+            <!-- 2. EXPLANATION SECTION (Dynamic Add/Delete Rows) -->
             <div class="p-3 border-bottom border-dark border-2">
-                <div class="text-center fw-semibold mb-1" style="font-size: 0.9rem;">
-                    EXPLANATION (Narration &amp; Adjustment Reference) <span class="text-danger">*</span>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <div style="width: 85px;"></div>
+                    <div class="text-center fw-semibold" style="font-size: 0.9rem;">
+                        EXPLANATION (Narration &amp; Adjustment Reference) <span class="text-danger">*</span>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2" onclick="addExplanationRow()">
+                        <i class="fa-solid fa-plus me-1"></i>Add Line
+                    </button>
                 </div>
                 <input type="hidden" name="narration" id="narrationHidden" value="{{ old('narration') }}">
                 <table class="table table-sm v-table mb-0" id="explanationTable">
                     <thead>
                         <tr style="background-color: #a6a6a6;">
-                            <th colspan="2" class="text-center text-dark fw-bold" style="width: 75%; letter-spacing: 0.18em;">IN PAYMENT OF</th>
-                            <th class="text-center fw-bold" style="width: 25%; color: #0000cc; letter-spacing: 0.12em;">AMOUNT (Taka)</th>
+                            <th colspan="2" class="text-center text-dark fw-bold" style="width: 72%; letter-spacing: 0.18em;">IN PAYMENT OF</th>
+                            <th class="text-center fw-bold" style="width: 24%; color: #0000cc; letter-spacing: 0.12em;">AMOUNT (Taka)</th>
+                            <th style="width: 4%;"></th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="explanationBody">
                         @for ($row = 1; $row <= 4; $row++)
-                            <tr>
-                                <td class="text-center fw-semibold" style="width: 5%;">{{ $row }}</td>
-                                <td style="width: 70%;">
+                            <tr class="exp-row">
+                                <td class="text-center fw-semibold exp-row-num" style="width: 5%;">{{ $row }}</td>
+                                <td style="width: 67%;">
                                     <input type="text" class="form-control form-control-sm border-0 bg-transparent exp-line-input" placeholder="{{ $row === 1 ? 'Enter explanation / adjustment reference...' : '' }}" oninput="syncExplanation()">
                                 </td>
-                                <td style="width: 25%;">
+                                <td style="width: 24%;">
                                     <input type="number" step="0.01" min="0" class="form-control form-control-sm border-0 bg-transparent text-end exp-amt-input" placeholder="-" oninput="syncExplanation()">
+                                </td>
+                                <td class="text-center" style="width: 4%;">
+                                    <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeExplanationRow(this)" title="Remove">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
                                 </td>
                             </tr>
                         @endfor
@@ -194,6 +206,7 @@
                         <tr class="fw-bold">
                             <td colspan="2" class="text-center">Total Amount</td>
                             <td class="text-end font-monospace pe-2" id="expTotalAmount">-</td>
+                            <td></td>
                         </tr>
                     </tfoot>
                 </table>
@@ -653,6 +666,46 @@ function loadJournalTemplate(tplId) {
 
     while (rowIndex < 2) addRow();
     calculateTotals();
+}
+
+function addExplanationRow() {
+    const tbody = document.getElementById('explanationBody');
+    const tr = document.createElement('tr');
+    tr.className = 'exp-row';
+    tr.innerHTML = `
+        <td class="text-center fw-semibold exp-row-num" style="width: 5%;"></td>
+        <td style="width: 67%;">
+            <input type="text" class="form-control form-control-sm border-0 bg-transparent exp-line-input" oninput="syncExplanation()">
+        </td>
+        <td style="width: 24%;">
+            <input type="number" step="0.01" min="0" class="form-control form-control-sm border-0 bg-transparent text-end exp-amt-input" placeholder="-" oninput="syncExplanation()">
+        </td>
+        <td class="text-center" style="width: 4%;">
+            <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeExplanationRow(this)" title="Remove">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        </td>
+    `;
+    tbody.appendChild(tr);
+    renumberExplanationRows();
+}
+
+function removeExplanationRow(btn) {
+    const rows = document.querySelectorAll('.exp-row');
+    if (rows.length > 1) {
+        btn.closest('tr').remove();
+        renumberExplanationRows();
+        syncExplanation();
+    }
+}
+
+function renumberExplanationRows() {
+    const rows = document.querySelectorAll('.exp-row');
+    rows.forEach((row, idx) => {
+        row.querySelector('.exp-row-num').textContent = idx + 1;
+        const btn = row.querySelector('button[onclick^="removeExplanationRow"]');
+        if (btn) btn.disabled = rows.length <= 1;
+    });
 }
 
 function syncExplanation() {
