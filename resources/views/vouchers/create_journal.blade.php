@@ -185,7 +185,7 @@
                         </tr>
                     </thead>
                     <tbody id="explanationBody">
-                        @for ($row = 1; $row <= 4; $row++)
+                        @for ($row = 1; $row <= 1; $row++)
                             <tr class="exp-row">
                                 <td class="text-center fw-semibold exp-row-num" style="width: 5%;">{{ $row }}</td>
                                 <td style="width: 67%;">
