@@ -1,181 +1,247 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>{{ $voucher->voucher_number }} - প্রিন্ট ভাউচার | বাংলাদেশ বিদ্যুৎ উন্নয়ন বোর্ড</title>
+    <title>{{ $voucher->voucher_number }} - {{ $voucher->isCashVoucher() ? 'CASH VOUCHER' : 'JOURNAL VOUCHER' }} | BPDB</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <style>
         body {
-            font-family: 'SolaimanLipi', 'Kalpurush', 'Segoe UI', Arial, sans-serif;
+            font-family: 'Times New Roman', Georgia, serif;
             background: #fff;
             color: #000;
-            padding: 25px;
-            font-size: 11pt;
-        }
-        .bpdb-header {
-            text-align: center;
-            border-bottom: 2px solid #000;
-            padding-bottom: 8px;
-            margin-bottom: 15px;
-        }
-        .bpdb-logo {
-            width: 60px;
-            height: 60px;
-            object-fit: contain;
-            margin-bottom: 5px;
-        }
-        .table-voucher th, .table-voucher td {
-            border: 1px solid #000 !important;
-            padding: 6px 8px;
+            padding: 20px;
             font-size: 10.5pt;
         }
-        .signature-section {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 70px;
-            page-break-inside: avoid;
+        .voucher-frame {
+            border: 2px solid #000;
+            max-width: 900px;
+            margin: 0 auto;
         }
-        .sig-box {
-            text-align: center;
-            width: 22%;
-            border-top: 1px dashed #000;
-            padding-top: 5px;
-            font-size: 10pt;
+        .v-label {
+            font-size: 8.5pt;
             font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .v-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .v-table th, .v-table td {
+            border: 1px solid #000;
+            padding: 4px 6px;
+            font-size: 9.5pt;
+        }
+        .v-table thead th {
+            text-align: center;
+            font-weight: bold;
+            font-size: 8.5pt;
+        }
+        .sig-cell {
+            border-bottom: 1px solid #000;
+            padding: 8px 10px;
+            min-height: 58px;
+        }
+        .sig-cell:last-child {
+            border-bottom: none;
         }
         @media print {
             .no-print { display: none !important; }
             body { padding: 0; }
+            .voucher-frame { max-width: 100%; }
         }
     </style>
 </head>
 <body>
-    <div class="no-print mb-3 text-end">
+    <div class="no-print mb-3 text-end" style="max-width: 900px; margin: 0 auto;">
         <button onclick="window.print()" class="btn btn-dark btn-sm rounded-pill px-3">
-            <i class="fa-solid fa-print me-1"></i>প্রিন্ট করুন (Print)
+            Print Voucher
         </button>
         <button onclick="window.close()" class="btn btn-secondary btn-sm rounded-pill px-3 ms-2">
-            বন্ধ করুন (Close)
+            Close
         </button>
     </div>
 
-    <div class="bpdb-header">
-        <img src="{{ asset('images/bpdb-logo.png') }}" alt="বিউবো" class="bpdb-logo">
-        <h4 class="fw-bold mb-0">বাংলাদেশ বিদ্যুৎ উন্নয়ন বোর্ড (বিউবো)</h4>
-        <h6 class="text-uppercase mb-1">BANGLADESH POWER DEVELOPMENT BOARD</h6>
-        <p class="mb-1 fw-bold fs-5 text-decoration-underline">
-            {{ $voucher->isCashVoucher() ? 'ক্যাশ ভাউচার (CASH VOUCHER)' : 'সাধারণ জার্নাল ভাউচার (JOURNAL VOUCHER)' }}
-        </p>
-        <small class="fw-semibold">{{ $voucher->costCenter?->name_bn }} ({{ $voucher->costCenter?->name }})</small>
-    </div>
-
-    <!-- Voucher Metadata -->
-    <div class="row g-2 mb-3">
-        <div class="col-6">
-            <strong>ভাউচার নম্বর:</strong> {{ $voucher->voucher_number }}
-        </div>
-        <div class="col-6 text-end">
-            <strong>তারিখ:</strong> {{ $voucher->date->format('d/m/Y') }}
-        </div>
-        <div class="col-6">
-            <strong>অর্থবছর:</strong> {{ $voucher->fiscalYear?->name }}
-        </div>
-        <div class="col-6 text-end">
-            <strong>স্ট্যাটাস:</strong> {{ $voucher->bangla_status }}
-        </div>
-
-        @if ($voucher->bankAccount)
-            <div class="col-6">
-                <strong>ব্যাংকের নাম ও শাখা:</strong> {{ $voucher->bankAccount->bank_name }}, {{ $voucher->bankAccount->branch_name }}
+    <div class="voucher-frame">
+        <!-- HEADER -->
+        <div class="row g-0 border-bottom border-dark border-2">
+            <div class="col-7 p-2 border-end border-dark d-flex flex-column justify-content-between">
+                <div class="d-flex align-items-center gap-2">
+                    <img src="{{ asset('images/bpdb-logo.png') }}" alt="BPDB" style="width: 38px; height: 38px; object-fit: contain;">
+                    <div>
+                        <div class="fw-bold fs-5" style="letter-spacing: 0.04em;">POWER DEVELOPMENT BOARD</div>
+                    </div>
+                </div>
+                <div class="mt-2 pt-1 border-top border-dark">
+                    <span class="v-label">OFFICE :</span>
+                    <span class="fw-bold ms-1">{{ $voucher->costCenter?->code }} - {{ $voucher->costCenter?->name }}</span>
+                </div>
             </div>
-            <div class="col-6 text-end">
-                <strong>হিসাব নম্বর:</strong> {{ $voucher->bankAccount->account_number }}
+            <div class="col-5 p-2">
+                <div class="text-center fw-bold fs-5 border-bottom border-dark pb-1 mb-1" style="letter-spacing: 0.08em;">
+                    {{ $voucher->isCashVoucher() ? 'CASH VOUCHER' : 'JOURNAL VOUCHER' }}
+                </div>
+                <table class="w-100" style="font-size: 9.5pt;">
+                    <tr>
+                        <td class="v-label" style="width: 40%;">DATE :</td>
+                        <td class="fw-bold border-bottom border-dark">{{ $voucher->date->format('d-M-Y') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="v-label">{{ $voucher->isCashVoucher() ? 'CV. NO :' : 'JA NO :' }}</td>
+                        <td class="fw-bold border-bottom border-dark">{{ $voucher->voucher_number }}</td>
+                    </tr>
+                    @if ($voucher->isCashVoucher())
+                        <tr>
+                            <td class="v-label">CHEQUE NO. :</td>
+                            <td class="fw-bold border-bottom border-dark">
+                                {{ $voucher->cheque_number ?: 'N/A' }}
+                                @if($voucher->cheque_date) ({{ $voucher->cheque_date->format('d/m/y') }}) @endif
+                            </td>
+                        </tr>
+                    @endif
+                </table>
+            </div>
+        </div>
+
+        @if ($voucher->isCashVoucher())
+            <!-- CASH VOUCHER: NAME & ADDRESS + AMOUNT IN WORDS -->
+            <div class="p-2 border-bottom border-dark">
+                <div class="mb-1 border-bottom border-dark pb-1">
+                    <span class="v-label">NAME &amp; ADDRESS :</span>
+                    <span class="ms-2 fw-bold">{{ $voucher->payee_payer_name ?: '-' }}</span>
+                    @if ($voucher->payee_address)
+                        <span class="ms-2">— {{ $voucher->payee_address }}</span>
+                    @endif
+                </div>
+                <div class="row g-0 align-items-center">
+                    <div class="col-9">
+                        <span class="v-label">AMOUNT (IN WORDS) :</span>
+                        <span class="ms-2 fst-italic fw-bold">{{ $voucher->amount_in_words ?: ('Taka ' . number_format($voucher->total_debit, 2) . ' Only') }}</span>
+                    </div>
+                    <div class="col-3 text-end border-start border-dark ps-2">
+                        <span class="v-label">TK.</span>
+                        <span class="fw-bold fs-6 ms-1">{{ number_format($voucher->total_debit, 2) }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IN PAYMENT OF | AMOUNT -->
+            <div class="row g-0 border-bottom border-dark border-2">
+                <div class="col-9 p-2 border-end border-dark">
+                    <div class="v-label text-center border-bottom border-dark pb-1 mb-1">IN PAYMENT OF</div>
+                    <div style="min-height: 45px;">{{ $voucher->narration }}</div>
+                </div>
+                <div class="col-3 p-2">
+                    <div class="v-label text-center border-bottom border-dark pb-1 mb-1">AMOUNT</div>
+                    <div class="text-end fw-bold fs-6 mt-2">{{ number_format($voucher->total_debit, 2) }}</div>
+                </div>
+            </div>
+        @else
+            <!-- JOURNAL VOUCHER: EXPLANATION -->
+            <div class="p-2 border-bottom border-dark border-2">
+                <div class="v-label text-center border-bottom border-dark pb-1 mb-1">EXPLANATION</div>
+                <div style="min-height: 45px;">{{ $voucher->narration }}</div>
             </div>
         @endif
 
-        @if ($voucher->cheque_number)
-            <div class="col-6">
-                <strong>চেক নম্বর:</strong> {{ $voucher->cheque_number }}
+        <!-- BOTTOM SPLIT: ACCOUNTING ENTRY + SIGNATORY BLOCK -->
+        <div class="row g-0">
+            <div class="col-8 border-end border-dark d-flex flex-column justify-content-between">
+                <div>
+                    <div class="text-center v-label py-1 border-bottom border-dark">ACCOUNTING ENTRY</div>
+                    <table class="v-table">
+                        <thead>
+                            <tr>
+                                <th colspan="3" style="width: 24%;">CODE NO.</th>
+                                <th rowspan="2" style="width: 8%;">LF</th>
+                                <th rowspan="2" style="width: 36%;">ACCOUNT HEAD</th>
+                                <th colspan="2" style="width: 32%;">AMOUNT</th>
+                            </tr>
+                            <tr>
+                                <th style="width: 8%;">GLA</th>
+                                <th style="width: 8%;">SA</th>
+                                <th style="width: 8%;">SA</th>
+                                <th style="width: 16%;">DEBIT</th>
+                                <th style="width: 16%;">CREDIT</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($voucher->entries as $entry)
+                                <tr>
+                                    <td class="text-center font-monospace">{{ $entry->gla_code ?: $entry->chartOfAccount?->account_code }}</td>
+                                    <td class="text-center font-monospace">{{ $entry->sa1_code ?: '' }}</td>
+                                    <td class="text-center font-monospace">{{ $entry->sa2_code ?: '' }}</td>
+                                    <td class="text-center">{{ $entry->ledger_folio ?: '' }}</td>
+                                    <td>
+                                        <strong>{{ $entry->chartOfAccount?->account_name }}</strong>
+                                        @if ($entry->line_narration)
+                                            <div style="font-size: 8.5pt; color: #333;">{{ $entry->line_narration }}</div>
+                                        @endif
+                                    </td>
+                                    <td class="text-end font-monospace">{{ $entry->debit_amount > 0 ? number_format($entry->debit_amount, 2) : '' }}</td>
+                                    <td class="text-end font-monospace">{{ $entry->credit_amount > 0 ? number_format($entry->credit_amount, 2) : '' }}</td>
+                                </tr>
+                            @endforeach
+
+                            @for ($blank = $voucher->entries->count(); $blank < 10; $blank++)
+                                <tr>
+                                    <td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td>
+                                </tr>
+                            @endfor
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="5" class="text-end">TOTAL :</td>
+                                <td class="text-end font-monospace">{{ number_format($voucher->total_debit, 2) }}</td>
+                                <td class="text-end font-monospace">{{ number_format($voucher->total_credit, 2) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="text-center v-label py-1 border-top border-dark">CONTINUE AT THE BACK IF NECESSARY</div>
             </div>
-            <div class="col-6 text-end">
-                <strong>চেকের তারিখ:</strong> {{ $voucher->cheque_date ? $voucher->cheque_date->format('d/m/Y') : '-' }}
+
+            <!-- RIGHT SIGNATORIES -->
+            <div class="col-4 d-flex flex-column justify-content-between">
+                <div>
+                    @if ($voucher->isCashVoucher())
+                        <div class="sig-cell">
+                            <div style="font-size: 8.5pt; margin-bottom: 24px;">Received amount for purpose indicated above</div>
+                            <div class="border-top border-dark text-center v-label pt-1">PRINTED NAME AND SIGNATURE</div>
+                        </div>
+                    @else
+                        <div class="sig-cell text-center" style="min-height: 90px; background: #f8f9fa;">
+                            <div class="v-label mb-1">REFERENCE / AUDIT STAMP</div>
+                            <div style="font-size: 8pt; color: #555;">
+                                FY: {{ $voucher->fiscalYear?->name }}<br>
+                                Status: {{ strtoupper($voucher->status) }}
+                            </div>
+                        </div>
+                    @endif
+
+                    <div class="sig-cell">
+                        <div class="v-label">PREPARED BY</div>
+                        <div class="mt-2 small fw-bold">{{ $voucher->preparedBy?->name ?: '-' }}</div>
+                    </div>
+                    <div class="sig-cell">
+                        <div class="v-label">CHECKED BY</div>
+                        <div class="mt-2 small fw-bold">{{ $voucher->checkedBy?->name ?: '' }}</div>
+                    </div>
+                    <div class="sig-cell">
+                        <div class="v-label">APPROVED BY</div>
+                        <div class="mt-2 small fw-bold">{{ $voucher->approvedBy?->name ?: '' }}</div>
+                    </div>
+                    <div class="sig-cell">
+                        <div class="v-label">POSTED TO GENERAL LEDGER BY</div>
+                        <div class="mt-2 small fw-bold">{{ $voucher->postedGlBy?->name ?: '' }}</div>
+                    </div>
+                    <div class="sig-cell">
+                        <div class="v-label">POSTED TO SUBSIDIARY LEDGER BY</div>
+                        <div class="mt-2 small fw-bold">{{ $voucher->postedSlBy?->name ?: '' }}</div>
+                    </div>
+                </div>
             </div>
-        @endif
-
-        @if ($voucher->payee_payer_name)
-            <div class="col-12">
-                <strong>প্রাপক / প্রদানকারী:</strong> {{ $voucher->payee_payer_name }}
-            </div>
-        @endif
-    </div>
-
-    <!-- Entries Table -->
-    <table class="table table-voucher w-100 mb-3">
-        <thead>
-            <tr class="table-light text-center">
-                <th style="width: 5%;">ক্রঃ</th>
-                <th style="width: 15%;">হিসাব কোড</th>
-                <th style="width: 40%;">হিসাব খাত ও বিবরণ</th>
-                <th style="width: 20%;">ডেবিট (টাকা)</th>
-                <th style="width: 20%;">ক্রেডিট (টাকা)</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach ($voucher->entries as $idx => $entry)
-                <tr>
-                    <td class="text-center">{{ $idx + 1 }}</td>
-                    <td class="text-center fw-bold">{{ $entry->chartOfAccount?->account_code }}</td>
-                    <td>
-                        <div class="fw-bold">{{ $entry->chartOfAccount?->account_name_bn }}</div>
-                        <small>{{ $entry->line_narration ?: $voucher->narration }}</small>
-                    </td>
-                    <td class="text-end fw-bold">
-                        {{ $entry->debit_amount > 0 ? number_format($entry->debit_amount, 2) : '' }}
-                    </td>
-                    <td class="text-end fw-bold">
-                        {{ $entry->credit_amount > 0 ? number_format($entry->credit_amount, 2) : '' }}
-                    </td>
-                </tr>
-            @endforeach
-        </tbody>
-        <tfoot>
-            <tr class="fw-bold table-light">
-                <td colspan="3" class="text-end">সর্বমোট টাকা:</td>
-                <td class="text-end">৳ {{ number_format($voucher->total_debit, 2) }}</td>
-                <td class="text-end">৳ {{ number_format($voucher->total_credit, 2) }}</td>
-            </tr>
-        </tfoot>
-    </table>
-
-    <div class="mb-4">
-        <strong>সার্বিক বিবরণ (Narration):</strong>
-        <span>{{ $voucher->narration }}</span>
-    </div>
-
-    <!-- Official 4 Signatures Section -->
-    <div class="signature-section">
-        <div class="sig-box">
-            <div>{{ $voucher->preparedBy?->name_bn ?: $voucher->preparedBy?->name }}</div>
-            <div>প্রস্তুতকারী (Accountant)</div>
-        </div>
-        <div class="sig-box">
-            <div>যাচাইকারী</div>
-            <div>সহকারী হিসাব কর্মকর্তা</div>
-        </div>
-        <div class="sig-box">
-            <div>{{ $voucher->approvedBy?->name_bn ?: $voucher->approvedBy?->name }}</div>
-            <div>হিসাব কর্মকর্তা (Accounts Officer)</div>
-        </div>
-        <div class="sig-box">
-            <div>পরিচালক (হিসাব)</div>
-            <div>বিউবো, ঢাকা</div>
         </div>
     </div>
-
-    <script>
-        window.addEventListener('load', function() {
-            // Auto open print dialog if desired
-        });
-    </script>
 </body>
 </html>

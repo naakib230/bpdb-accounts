@@ -10,6 +10,10 @@ class VoucherEntry extends Model
     protected $fillable = [
         'voucher_id',
         'chart_of_account_id',
+        'gla_code',
+        'sa1_code',
+        'sa2_code',
+        'ledger_folio',
         'cost_center_id',
         'debit_amount',
         'credit_amount',

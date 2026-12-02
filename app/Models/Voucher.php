@@ -20,13 +20,20 @@ class Voucher extends Model
         'cheque_number',
         'cheque_date',
         'payee_payer_name',
+        'payee_address',
         'total_debit',
         'total_credit',
+        'amount_in_words',
         'status',
         'narration',
+        'attachment_path',
         'prepared_by_id',
+        'checked_by_id',
+        'checked_at',
         'approved_by_id',
         'approved_at',
+        'posted_gl_by_id',
+        'posted_sl_by_id',
         'rejection_reason',
     ];
 
@@ -35,6 +42,7 @@ class Voucher extends Model
         'cheque_date'  => 'date',
         'total_debit'  => 'decimal:2',
         'total_credit' => 'decimal:2',
+        'checked_at'   => 'datetime',
         'approved_at'  => 'datetime',
     ];
 
@@ -71,6 +79,21 @@ class Voucher extends Model
     public function approvedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by_id');
+    }
+
+    public function checkedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'checked_by_id');
+    }
+
+    public function postedGlBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'posted_gl_by_id');
+    }
+
+    public function postedSlBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'posted_sl_by_id');
     }
 
     public function isCashVoucher(): bool

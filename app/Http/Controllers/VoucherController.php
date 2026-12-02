@@ -103,7 +103,12 @@ class VoucherController extends Controller
 
     public function storeCash(StoreVoucherRequest $request): RedirectResponse
     {
-        $this->voucherPostingService->createCashVoucher($request->validated(), Auth::id());
+        $data = $request->validated();
+        if ($request->hasFile('attachment')) {
+            $data['attachment_path'] = $request->file('attachment')->store('voucher-attachments', 'public');
+        }
+
+        $this->voucherPostingService->createCashVoucher($data, Auth::id());
 
         return redirect()->route('vouchers.index')
             ->with('success', 'ক্যাশ ভাউচার সফলভাবে সংরক্ষণ করা হয়েছে।');
@@ -126,7 +131,12 @@ class VoucherController extends Controller
 
     public function storeJournal(StoreVoucherRequest $request): RedirectResponse
     {
-        $this->voucherPostingService->createJournalVoucher($request->validated(), Auth::id());
+        $data = $request->validated();
+        if ($request->hasFile('attachment')) {
+            $data['attachment_path'] = $request->file('attachment')->store('voucher-attachments', 'public');
+        }
+
+        $this->voucherPostingService->createJournalVoucher($data, Auth::id());
 
         return redirect()->route('vouchers.index')
             ->with('success', 'জার্নাল ভাউচার সফলভাবে সংরক্ষণ করা হয়েছে।');
@@ -134,13 +144,13 @@ class VoucherController extends Controller
 
     public function show(Voucher $voucher): View
     {
-        $voucher->load(['entries.chartOfAccount', 'costCenter', 'bankAccount', 'preparedBy', 'approvedBy', 'fiscalYear']);
+        $voucher->load(['entries.chartOfAccount', 'costCenter', 'bankAccount', 'preparedBy', 'checkedBy', 'approvedBy', 'postedGlBy', 'postedSlBy', 'fiscalYear']);
         return view('vouchers.show', compact('voucher'));
     }
 
     public function print(Voucher $voucher): View
     {
-        $voucher->load(['entries.chartOfAccount', 'costCenter', 'bankAccount', 'preparedBy', 'approvedBy', 'fiscalYear']);
+        $voucher->load(['entries.chartOfAccount', 'costCenter', 'bankAccount', 'preparedBy', 'checkedBy', 'approvedBy', 'postedGlBy', 'postedSlBy', 'fiscalYear']);
         return view('vouchers.print', compact('voucher'));
     }
 
@@ -156,9 +166,12 @@ class VoucherController extends Controller
         }
 
         $voucher->update([
-            'status'         => 'posted',
-            'approved_by_id' => $user->id,
-            'approved_at'    => now(),
+            'status'          => 'posted',
+            'checked_by_id'   => $voucher->checked_by_id ?? $user->id,
+            'checked_at'      => $voucher->checked_at ?? now(),
+            'approved_by_id'  => $user->id,
+            'approved_at'     => now(),
+            'posted_gl_by_id' => $user->id,
         ]);
 
         AuditLog::log('APPROVE_VOUCHER', "ভাউচার {$voucher->voucher_number} অনুমোদন ও লেজারে পোস্টিং সম্পন্ন হয়েছে।");
