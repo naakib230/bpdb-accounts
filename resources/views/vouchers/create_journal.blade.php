@@ -184,7 +184,7 @@
                                 <td style="width: 70%;">
                                     <input type="text" class="form-control form-control-sm border-0 bg-transparent exp-line-input" placeholder="{{ $row === 1 ? 'Enter explanation / adjustment reference...' : '' }}" oninput="syncExplanation()">
                                 </td>
-                                <td style="width: 25%; {{ $row === 1 ? 'background-color: #fcd5b4;' : '' }}">
+                                <td style="width: 25%;">
                                     <input type="number" step="0.01" min="0" class="form-control form-control-sm border-0 bg-transparent text-end exp-amt-input" placeholder="-" oninput="syncExplanation()">
                                 </td>
                             </tr>
@@ -193,7 +193,7 @@
                     <tfoot>
                         <tr class="fw-bold">
                             <td colspan="2" class="text-center">Total Amount</td>
-                            <td class="text-end font-monospace pe-2" style="background-color: #fcd5b4;" id="expTotalAmount">-</td>
+                            <td class="text-end font-monospace pe-2" id="expTotalAmount">-</td>
                         </tr>
                     </tfoot>
                 </table>
