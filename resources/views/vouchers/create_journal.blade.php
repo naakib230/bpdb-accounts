@@ -200,14 +200,8 @@
                         @for ($i = 0; $i < 2; $i++)
                             <tr class="entry-row">
                                 <td>
-                                    <select name="entries[{{ $i }}][chart_of_account_id]" class="form-select form-select-sm coa-select font-monospace fw-bold" required onchange="onCoaChange(this)">
-                                        <option value="">-- Code --</option>
-                                        @foreach ($accounts as $acc)
-                                            <option value="{{ $acc->id }}" data-code="{{ $acc->account_code }}" data-name="{{ $acc->account_code }}-{{ $acc->account_name }}">
-                                                {{ $acc->account_code }}
-                                            </option>
-                                        @endforeach
-                                    </select>
+                                    <input type="text" list="glCodesList" class="form-control form-control-sm font-monospace fw-bold coa-code-input" placeholder="Type Code..." autocomplete="off" oninput="onCoaCodeInput(this)" required>
+                                    <input type="hidden" name="entries[{{ $i }}][chart_of_account_id]" class="coa-id-input" value="">
                                     <input type="hidden" name="entries[{{ $i }}][gla_code]" class="gla-input" value="">
                                 </td>
                                 <td>
@@ -296,6 +290,12 @@
             </div>
         </div>
     </form>
+
+    <datalist id="glCodesList">
+        @foreach ($accounts as $acc)
+            <option value="{{ $acc->account_code }}">{{ $acc->account_name }}</option>
+        @endforeach
+    </datalist>
 </div>
 @endsection
 
@@ -305,6 +305,16 @@ let rowIndex = 2;
 const accountOptionsHtml = `@foreach ($accounts as $acc)<option value="{{ $acc->id }}" data-code="{{ $acc->account_code }}" data-name="{{ $acc->account_code }}-{{ $acc->account_name }}">{{ $acc->account_code }}</option>@endforeach`;
 const journalTemplates = @json($templates->keyBy('id'));
 const budgetCache = {};
+const coaByCode = {
+    @foreach ($accounts as $acc)
+        @json($acc->account_code): { id: {{ $acc->id }}, code: @json($acc->account_code), name: @json($acc->account_code . '-' . $acc->account_name) },
+    @endforeach
+};
+const coaById = {
+    @foreach ($accounts as $acc)
+        {{ $acc->id }}: { id: {{ $acc->id }}, code: @json($acc->account_code), name: @json($acc->account_code . '-' . $acc->account_name) },
+    @endforeach
+};
 
 function updateJvPreview() {
     const dateVal = document.getElementById('date').value;
@@ -314,14 +324,14 @@ function updateJvPreview() {
     }
 }
 
-function onCoaChange(selectEl) {
-    const opt = selectEl.options[selectEl.selectedIndex];
-    const code = opt ? (opt.getAttribute('data-code') || '') : '';
-    const name = opt ? (opt.getAttribute('data-name') || '') : '';
-    const row = selectEl.closest('tr');
-    row.querySelector('.gla-input').value = code;
+function onCoaCodeInput(inputEl) {
+    const val = inputEl.value.trim();
+    const row = inputEl.closest('tr');
+    const acc = coaByCode[val];
+    row.querySelector('.coa-id-input').value = acc ? acc.id : '';
+    row.querySelector('.gla-input').value = acc ? acc.code : val;
     const nameInput = row.querySelector('.gl-name-input');
-    if (nameInput) nameInput.value = name;
+    if (nameInput) nameInput.value = acc ? acc.name : '';
     checkRowBudget(row);
 }
 
@@ -331,10 +341,8 @@ function addRow() {
     tr.className = 'entry-row';
     tr.innerHTML = `
         <td>
-            <select name="entries[${rowIndex}][chart_of_account_id]" class="form-select form-select-sm coa-select font-monospace fw-bold" required onchange="onCoaChange(this)">
-                <option value="">-- Code --</option>
-                ${accountOptionsHtml}
-            </select>
+            <input type="text" list="glCodesList" class="form-control form-control-sm font-monospace fw-bold coa-code-input" placeholder="Type Code..." autocomplete="off" oninput="onCoaCodeInput(this)" required>
+            <input type="hidden" name="entries[${rowIndex}][chart_of_account_id]" class="coa-id-input" value="">
             <input type="hidden" name="entries[${rowIndex}][gla_code]" class="gla-input" value="">
         </td>
         <td>
@@ -455,7 +463,7 @@ function numberToWordsTaka(amount) {
 
 async function checkRowBudget(row) {
     const ccId = document.getElementById('cost_center_id').value;
-    const coaId = row.querySelector('.coa-select')?.value;
+    const coaId = row.querySelector('.coa-id-input')?.value;
     const badgeEl = row.querySelector('.budget-badge');
     if (!badgeEl) return;
 
@@ -531,7 +539,7 @@ async function saveJournalTemplate() {
 
     const entries = [];
     document.querySelectorAll('.entry-row').forEach(row => {
-        const coaId = row.querySelector('.coa-select')?.value;
+        const coaId = row.querySelector('.coa-id-input')?.value;
         if (!coaId) return;
         entries.push({
             chart_of_account_id: coaId,
@@ -591,10 +599,10 @@ function loadJournalTemplate(tplId) {
 
     (tpl.entries || []).forEach(item => {
         const tr = addRow();
-        const coaSel = tr.querySelector('.coa-select');
-        coaSel.value = item.chart_of_account_id || '';
-        onCoaChange(coaSel);
-        if (item.gla_code) tr.querySelector('.gla-input').value = item.gla_code;
+        const codeInput = tr.querySelector('.coa-code-input');
+        const acc = coaById[item.chart_of_account_id];
+        codeInput.value = acc ? acc.code : (item.gla_code || '');
+        onCoaCodeInput(codeInput);
         const officeInput = tr.querySelector('input[name$="[other_office_name]"]');
         if (officeInput) officeInput.value = item.other_office_name || '';
         const ln = tr.querySelector('input[name$="[line_narration]"]');
