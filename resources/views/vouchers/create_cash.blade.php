@@ -76,6 +76,38 @@
     .v-auto-row {
         background-color: #ecfdf5 !important;
     }
+    @page {
+        size: A4 portrait;
+        margin: 8mm;
+    }
+    @media print {
+        body * { visibility: hidden; }
+        .bpdb-voucher-sheet, .bpdb-voucher-sheet * { visibility: visible; }
+        .bpdb-voucher-sheet {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            box-shadow: none !important;
+            border: 1.5px solid #000 !important;
+            font-size: 9pt !important;
+        }
+        .bpdb-voucher-sheet .btn,
+        .bpdb-voucher-sheet input[type="file"],
+        .bpdb-voucher-sheet label[for="attachment"],
+        .bpdb-voucher-sheet .budget-badge,
+        .bpdb-voucher-sheet #balanceStatusBadge,
+        .bpdb-voucher-sheet th:last-child,
+        .bpdb-voucher-sheet td:last-child {
+            display: none !important;
+        }
+        .bpdb-voucher-sheet input, .bpdb-voucher-sheet select {
+            border: none !important;
+            background: transparent !important;
+            padding: 1px 2px !important;
+            font-size: 8.5pt !important;
+        }
+    }
 </style>
 @endpush
 
@@ -105,6 +137,9 @@
                     <i class="fa-regular fa-bookmark me-1"></i>Save Template
                 </button>
             </div>
+            <button type="button" class="btn btn-dark btn-sm rounded-pill px-3" onclick="window.print()" title="Print or Save as PDF">
+                <i class="fa-solid fa-print me-1"></i>Print / PDF
+            </button>
             <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
                 <i class="fa-solid fa-calendar-check me-1"></i>FY: {{ $currentFy?->name ?? 'N/A' }}
             </span>

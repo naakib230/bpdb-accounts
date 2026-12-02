@@ -45,9 +45,13 @@
         .sig-cell:last-child {
             border-bottom: none;
         }
+        @page {
+            size: A4 portrait;
+            margin: 8mm;
+        }
         @media print {
             .no-print { display: none !important; }
-            body { padding: 0; }
+            body { padding: 0; font-size: 9.5pt; }
             .voucher-frame { max-width: 100%; }
         }
     </style>
