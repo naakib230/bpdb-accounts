@@ -245,131 +245,111 @@
                 </div>
             </div>
 
-            <!-- 4. BOTTOM SPLIT: ACCOUNTING ENTRY (LEFT) + SIGNATORIES (RIGHT) -->
-            <div class="row g-0">
-                <!-- LEFT: ACCOUNTING ENTRY TABLE -->
-                <div class="col-12 col-lg-8 border-end border-dark d-flex flex-column justify-content-between">
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-light border-bottom border-dark">
-                            <span class="v-label mb-0">ACCOUNTING ENTRY</span>
-                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2" onclick="addCashEntryRow()">
-                                <i class="fa-solid fa-plus me-1"></i>Add Line
-                            </button>
-                        </div>
-
-                        <div class="table-responsive">
-                            <table class="table table-sm v-table mb-0" id="cashEntriesTable">
-                                <thead>
-                                    <tr>
-                                        <th colspan="3" style="width: 24%;">CODE NO.</th>
-                                        <th rowspan="2" style="width: 7%;">LF</th>
-                                        <th rowspan="2" style="width: 35%;">ACCOUNT HEAD (GLA / Description) <span class="text-danger">*</span></th>
-                                        <th colspan="2" style="width: 29%;">AMOUNT</th>
-                                        <th rowspan="2" style="width: 5%;"></th>
-                                    </tr>
-                                    <tr>
-                                        <th style="width: 9%;">GLA</th>
-                                        <th style="width: 7.5%;">SA</th>
-                                        <th style="width: 7.5%;">SA</th>
-                                        <th style="width: 14.5%;">DEBIT</th>
-                                        <th style="width: 14.5%;">CREDIT</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="cashEntriesBody">
-                                    <tr class="cash-entry-row">
-                                        <td><input type="text" name="entries[0][gla_code]" class="v-code-input gla-input" placeholder="GLA"></td>
-                                        <td><input type="text" name="entries[0][sa1_code]" class="v-code-input sa1-input" placeholder="SA"></td>
-                                        <td><input type="text" name="entries[0][sa2_code]" class="v-code-input sa2-input" placeholder="SA"></td>
-                                        <td><input type="text" name="entries[0][ledger_folio]" class="v-code-input" placeholder="LF"></td>
-                                        <td>
-                                            <select name="entries[0][chart_of_account_id]" class="form-select form-select-sm coa-select" required onchange="onCoaChange(this)">
-                                                <option value="">-- Select Account Head --</option>
-                                                @foreach ($expenseAndAssetAccounts as $acc)
-                                                    <option value="{{ $acc->id }}" data-code="{{ $acc->account_code }}">
-                                                        {{ $acc->account_code }} - {{ $acc->account_name }} ({{ ucfirst($acc->account_type) }})
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
-                                        </td>
-                                        <td>
-                                            <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-debit" placeholder="0.00" oninput="onCashLineAmount(this)">
-                                        </td>
-                                        <td>
-                                            <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-credit" placeholder="0.00" oninput="onCashLineAmount(this)">
-                                        </td>
-                                        <input type="hidden" name="entries[0][amount]" class="line-amount-hidden" value="0">
-                                        <td class="text-center">
-                                            <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeCashRow(this)" disabled title="Remove">
-                                                <i class="fa-solid fa-trash-can"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                                <tfoot>
-                                    <!-- Auto-Balancing Cash/Bank Row -->
-                                    <tr class="v-auto-row" id="autoOffsetRow">
-                                        <td class="text-center font-monospace small fw-bold" id="offsetGla">101020</td>
-                                        <td class="text-center font-monospace small" id="offsetSa1">-</td>
-                                        <td class="text-center font-monospace small" id="offsetSa2">-</td>
-                                        <td class="text-center small text-muted">-</td>
-                                        <td class="small fw-semibold text-success">
-                                            <i class="fa-solid fa-wand-magic-sparkles me-1"></i>
-                                            <span id="offsetAccountName">Bank / Cash Account (Auto-Balanced)</span>
-                                        </td>
-                                        <td class="text-end fw-bold font-monospace small" id="offsetDebit">0.00</td>
-                                        <td class="text-end fw-bold font-monospace small" id="offsetCredit">0.00</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr class="table-secondary fw-bold">
-                                        <td colspan="5" class="text-end small">TOTAL (DEBIT = CREDIT) :</td>
-                                        <td class="text-end font-monospace" id="totalDebitCell">0.00</td>
-                                        <td class="text-end font-monospace" id="totalCreditCell">0.00</td>
-                                        <td></td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
+            <!-- 4. FULL-WIDTH ACCOUNTING ENTRY TABLE (1st Screenshot Style) -->
+            <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-light border-bottom border-dark">
+                <span class="v-label mb-0">ACCOUNTING ENTRY</span>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="attachment" class="v-label mb-0 text-primary"><i class="fa-solid fa-paperclip me-1"></i>Attach Bill/Memo:</label>
+                        <input type="file" name="attachment" id="attachment" class="form-control form-control-sm" style="max-width: 210px;" accept=".pdf,.jpg,.jpeg,.png">
                     </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-3" onclick="addCashEntryRow()">
+                        <i class="fa-solid fa-plus me-1"></i>Add Line
+                    </button>
+                </div>
+            </div>
 
-                    <div class="px-3 py-2 border-top border-dark bg-light d-flex justify-content-between align-items-center">
-                        <span class="v-label mb-0">CONTINUE AT THE BACK IF NECESSARY</span>
-                        <div class="d-flex align-items-center gap-2">
-                            <label for="attachment" class="v-label mb-0 text-primary"><i class="fa-solid fa-paperclip me-1"></i>Attach Bill/Memo:</label>
-                            <input type="file" name="attachment" id="attachment" class="form-control form-control-sm" style="max-width: 220px;" accept=".pdf,.jpg,.jpeg,.png">
-                        </div>
-                    </div>
+            <div class="table-responsive">
+                <table class="table table-sm v-table mb-0" id="cashEntriesTable">
+                    <thead style="background-color: #d9d9d9;">
+                        <tr>
+                            <th style="width: 12%;">G/L A/C No</th>
+                            <th style="width: 36%;">G/L A/C Name <span class="text-danger">*</span></th>
+                            <th style="width: 15%;">Debit Amount</th>
+                            <th style="width: 15%;">Credit Amount</th>
+                            <th style="width: 18%;">Other Offices Name</th>
+                            <th style="width: 4%;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cashEntriesBody">
+                        <tr class="cash-entry-row">
+                            <td>
+                                <input type="text" name="entries[0][gla_code]" class="v-code-input gla-input fw-bold" placeholder="A/C No" readonly>
+                            </td>
+                            <td>
+                                <select name="entries[0][chart_of_account_id]" class="form-select form-select-sm coa-select" required onchange="onCoaChange(this)">
+                                    <option value="">-- Select G/L A/C Name --</option>
+                                    @foreach ($expenseAndAssetAccounts as $acc)
+                                        <option value="{{ $acc->id }}" data-code="{{ $acc->account_code }}">
+                                            {{ $acc->account_code }}-{{ $acc->account_name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
+                            </td>
+                            <td>
+                                <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-debit" placeholder="0.00" oninput="onCashLineAmount(this)">
+                            </td>
+                            <td>
+                                <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-credit" placeholder="0.00" oninput="onCashLineAmount(this)">
+                            </td>
+                            <td>
+                                <input type="text" name="entries[0][other_office_name]" class="form-control form-control-sm" placeholder="Other Office (optional)">
+                            </td>
+                            <input type="hidden" name="entries[0][amount]" class="line-amount-hidden" value="0">
+                            <td class="text-center">
+                                <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeCashRow(this)" disabled title="Remove">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <!-- Auto-Balancing Cash/Bank Row -->
+                        <tr class="v-auto-row" id="autoOffsetRow">
+                            <td class="font-monospace small fw-bold ps-2" id="offsetGla">101020</td>
+                            <td class="small fw-semibold text-success">
+                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i>
+                                <span id="offsetAccountName">101020-Cash in Bank (Auto-Balanced)</span>
+                            </td>
+                            <td class="text-end fw-bold font-monospace small" id="offsetDebit">0.00</td>
+                            <td class="text-end fw-bold font-monospace small" id="offsetCredit">0.00</td>
+                            <td class="small text-muted"></td>
+                            <td></td>
+                        </tr>
+                        <tr class="fw-bold bg-light">
+                            <td colspan="2" class="text-end pe-3">Total</td>
+                            <td class="text-end font-monospace" id="totalDebitCell">0.00</td>
+                            <td class="text-end font-monospace" id="totalCreditCell">0.00</td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- 5. AMOUNT IN WORDS & HORIZONTAL SIGNATORIES (1st Screenshot Style) -->
+            <div class="p-3 border-top border-dark">
+                <div class="mb-4 fw-bold" style="font-size: 0.92rem;">
+                    Amount in words: <span id="amountWordsLine" class="fw-normal ms-1">**** ZERO TAKA ONLY</span>
                 </div>
 
-                <!-- RIGHT: SIGNATORY & APPROVAL BLOCK -->
-                <div class="col-12 col-lg-4 d-flex flex-column justify-content-between bg-light bg-opacity-25">
-                    <div>
-                        <div class="v-sig-row bg-white">
-                            <div class="small fst-italic mb-3">Received amount for purpose indicated above</div>
-                            <div class="border-top border-dark pt-1 text-center v-label">PRINTED NAME AND SIGNATURE</div>
+                <div class="row text-center pt-4 mt-3 g-3">
+                    <div class="col-4">
+                        <div class="mx-auto border-top border-dark pt-1" style="max-width: 220px;">
+                            <div class="fw-semibold small">Prepared By</div>
+                            <div class="text-uppercase small fw-bold mt-1">{{ auth()->user()->name }}</div>
                         </div>
-                        <div class="v-sig-row">
-                            <div class="v-label">PREPARED BY</div>
-                            <div class="small fw-semibold text-dark mt-1">
-                                {{ auth()->user()->name_bn ?: auth()->user()->name }}
-                                <span class="text-muted d-block" style="font-size: 0.72rem;">{{ auth()->user()->designation ?? 'Initiator' }}</span>
-                            </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mx-auto border-top border-dark pt-1" style="max-width: 220px;">
+                            <div class="fw-semibold small">Checked By</div>
+                            <div class="text-muted small fst-italic mt-1">Pending</div>
                         </div>
-                        <div class="v-sig-row">
-                            <div class="v-label">CHECKED BY</div>
-                            <div class="small text-muted fst-italic mt-1">Pending Verification (Certifier)</div>
-                        </div>
-                        <div class="v-sig-row">
-                            <div class="v-label">APPROVED BY</div>
-                            <div class="small text-muted fst-italic mt-1">Pending Approval (Approver)</div>
-                        </div>
-                        <div class="v-sig-row">
-                            <div class="v-label">POSTED TO GENERAL LEDGER BY</div>
-                            <div class="small text-muted fst-italic mt-1">Auto-posted upon approval</div>
-                        </div>
-                        <div class="v-sig-row">
-                            <div class="v-label">POSTED TO SUBSIDIARY LEDGER BY</div>
-                            <div class="small text-muted fst-italic mt-1">Pending SL posting</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mx-auto border-top border-dark pt-1" style="max-width: 220px;">
+                            <div class="fw-semibold small">Approved By</div>
+                            <div class="text-muted small fst-italic mt-1">Pending</div>
                         </div>
                     </div>
                 </div>
@@ -439,10 +419,7 @@ function onCoaChange(selectEl) {
     const opt = selectEl.options[selectEl.selectedIndex];
     const code = opt ? (opt.getAttribute('data-code') || '') : '';
     const row = selectEl.closest('tr');
-    const parts = code.split(/[.\-\/]/);
-    row.querySelector('.gla-input').value = parts[0] || code;
-    row.querySelector('.sa1-input').value = parts[1] || '';
-    row.querySelector('.sa2-input').value = parts[2] || '';
+    row.querySelector('.gla-input').value = code;
     checkRowBudget(row);
 }
 
@@ -451,19 +428,17 @@ function addCashEntryRow() {
     const tr = document.createElement('tr');
     tr.className = 'cash-entry-row';
     tr.innerHTML = `
-        <td><input type="text" name="entries[${cashRowIdx}][gla_code]" class="v-code-input gla-input" placeholder="GLA"></td>
-        <td><input type="text" name="entries[${cashRowIdx}][sa1_code]" class="v-code-input sa1-input" placeholder="SA"></td>
-        <td><input type="text" name="entries[${cashRowIdx}][sa2_code]" class="v-code-input sa2-input" placeholder="SA"></td>
-        <td><input type="text" name="entries[${cashRowIdx}][ledger_folio]" class="v-code-input" placeholder="LF"></td>
+        <td><input type="text" name="entries[${cashRowIdx}][gla_code]" class="v-code-input gla-input fw-bold" placeholder="A/C No" readonly></td>
         <td>
             <select name="entries[${cashRowIdx}][chart_of_account_id]" class="form-select form-select-sm coa-select" required onchange="onCoaChange(this)">
-                <option value="">-- Select Account Head --</option>
+                <option value="">-- Select G/L A/C Name --</option>
                 ${coaOptionsHtml}
             </select>
             <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
         </td>
         <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-debit" placeholder="0.00" oninput="onCashLineAmount(this)"></td>
         <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-credit" placeholder="0.00" oninput="onCashLineAmount(this)"></td>
+        <td><input type="text" name="entries[${cashRowIdx}][other_office_name]" class="form-control form-control-sm" placeholder="Other Office (optional)"></td>
         <input type="hidden" name="entries[${cashRowIdx}][amount]" class="line-amount-hidden" value="0">
         <td class="text-center">
             <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeCashRow(this)" title="Remove">
@@ -550,19 +525,14 @@ function updatePreview() {
     // Update offsetting Cash/Bank row
     if (type.startsWith('cash_')) {
         document.getElementById('offsetGla').textContent = '101010';
-        document.getElementById('offsetSa1').textContent = '-';
-        document.getElementById('offsetSa2').textContent = '-';
-        document.getElementById('offsetAccountName').textContent = 'Cash in Hand (Auto-Balanced)';
+        document.getElementById('offsetAccountName').textContent = '101010-Cash in Hand (Auto-Balanced)';
     } else {
         const bankSel = document.getElementById('bank_account_id');
         const opt = bankSel.options[bankSel.selectedIndex];
         const code = opt && opt.value ? (opt.getAttribute('data-code') || '101020') : '101020';
-        const name = opt && opt.value ? opt.getAttribute('data-name') : 'Selected Bank Account';
-        const parts = code.split(/[.\-\/]/);
-        document.getElementById('offsetGla').textContent = parts[0] || code;
-        document.getElementById('offsetSa1').textContent = parts[1] || '-';
-        document.getElementById('offsetSa2').textContent = parts[2] || '-';
-        document.getElementById('offsetAccountName').textContent = name + ' (Auto-Balanced)';
+        const name = opt && opt.value ? opt.getAttribute('data-name') : 'Cash in Bank';
+        document.getElementById('offsetGla').textContent = code;
+        document.getElementById('offsetAccountName').textContent = code + '-' + name + ' (Auto-Balanced)';
     }
 
     if (isPayment) {
@@ -579,7 +549,9 @@ function updatePreview() {
     document.getElementById('tkDisplay').value = formatted;
     document.getElementById('inPaymentAmountDisplay').textContent = '৳ ' + formatted;
     document.getElementById('totalAmountHidden').value = total.toFixed(2);
-    document.getElementById('amount_in_words').value = total > 0 ? numberToWordsTaka(total) : '';
+    const words = total > 0 ? numberToWordsTaka(total) : '';
+    document.getElementById('amount_in_words').value = words;
+    document.getElementById('amountWordsLine').textContent = words ? ('**** ' + words.replace(/^Taka\s+/i, '').toUpperCase().replace(/\s+ONLY$/i, '') + ' TAKA ONLY') : '**** ZERO TAKA ONLY';
     recheckAllBudgets();
 }
 
@@ -668,9 +640,7 @@ async function saveCashTemplate() {
         entries.push({
             chart_of_account_id: coaId,
             gla_code: row.querySelector('.gla-input')?.value || '',
-            sa1_code: row.querySelector('.sa1-input')?.value || '',
-            sa2_code: row.querySelector('.sa2-input')?.value || '',
-            ledger_folio: row.querySelector('input[name$="[ledger_folio]"]')?.value || '',
+            other_office_name: row.querySelector('input[name$="[other_office_name]"]')?.value || '',
             amount: parseFloat(row.querySelector('.line-amount-hidden')?.value) || 0,
         });
     });
@@ -736,10 +706,8 @@ function loadCashTemplate(tplId) {
         const tr = addCashEntryRow();
         tr.querySelector('.coa-select').value = item.chart_of_account_id || '';
         tr.querySelector('.gla-input').value = item.gla_code || '';
-        tr.querySelector('.sa1-input').value = item.sa1_code || '';
-        tr.querySelector('.sa2-input').value = item.sa2_code || '';
-        const lf = tr.querySelector('input[name$="[ledger_folio]"]');
-        if (lf) lf.value = item.ledger_folio || '';
+        const officeInput = tr.querySelector('input[name$="[other_office_name]"]');
+        if (officeInput) officeInput.value = item.other_office_name || '';
 
         const amt = parseFloat(item.amount) || 0;
         if (isPayment) {

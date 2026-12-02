@@ -144,100 +144,73 @@
             </div>
         @endif
 
-        <!-- BOTTOM SPLIT: ACCOUNTING ENTRY + SIGNATORY BLOCK -->
-        <div class="row g-0">
-            <div class="col-8 border-end border-dark d-flex flex-column justify-content-between">
-                <div>
-                    <div class="text-center v-label py-1 border-bottom border-dark">ACCOUNTING ENTRY</div>
-                    <table class="v-table">
-                        <thead>
-                            <tr>
-                                <th colspan="3" style="width: 24%;">CODE NO.</th>
-                                <th rowspan="2" style="width: 8%;">LF</th>
-                                <th rowspan="2" style="width: 36%;">ACCOUNT HEAD</th>
-                                <th colspan="2" style="width: 32%;">AMOUNT</th>
-                            </tr>
-                            <tr>
-                                <th style="width: 8%;">GLA</th>
-                                <th style="width: 8%;">SA</th>
-                                <th style="width: 8%;">SA</th>
-                                <th style="width: 16%;">DEBIT</th>
-                                <th style="width: 16%;">CREDIT</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($voucher->entries as $entry)
-                                <tr>
-                                    <td class="text-center font-monospace">{{ $entry->gla_code ?: $entry->chartOfAccount?->account_code }}</td>
-                                    <td class="text-center font-monospace">{{ $entry->sa1_code ?: '' }}</td>
-                                    <td class="text-center font-monospace">{{ $entry->sa2_code ?: '' }}</td>
-                                    <td class="text-center">{{ $entry->ledger_folio ?: '' }}</td>
-                                    <td>
-                                        <strong>{{ $entry->chartOfAccount?->account_name }}</strong>
-                                        @if ($entry->line_narration)
-                                            <div style="font-size: 8.5pt; color: #333;">{{ $entry->line_narration }}</div>
-                                        @endif
-                                    </td>
-                                    <td class="text-end font-monospace">{{ $entry->debit_amount > 0 ? number_format($entry->debit_amount, 2) : '' }}</td>
-                                    <td class="text-end font-monospace">{{ $entry->credit_amount > 0 ? number_format($entry->credit_amount, 2) : '' }}</td>
-                                </tr>
-                            @endforeach
+        <!-- FULL-WIDTH ACCOUNTING ENTRY TABLE (1st Screenshot Style) -->
+        <table class="v-table">
+            <thead style="background-color: #d9d9d9;">
+                <tr>
+                    <th style="width: 13%;">G/L A/C No</th>
+                    <th style="width: 37%;">G/L A/C Name</th>
+                    <th style="width: 15%;">Debit Amount</th>
+                    <th style="width: 15%;">Credit Amount</th>
+                    <th style="width: 20%;">Other Offices Name</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($voucher->entries as $entry)
+                    <tr>
+                        <td class="font-monospace">{{ $entry->gla_code ?: $entry->chartOfAccount?->account_code }}</td>
+                        <td>
+                            {{ $entry->chartOfAccount?->account_code }}-{{ $entry->chartOfAccount?->account_name }}
+                            @if ($entry->line_narration)
+                                <div style="font-size: 8pt; color: #444;">{{ $entry->line_narration }}</div>
+                            @endif
+                        </td>
+                        <td class="text-end font-monospace">{{ number_format($entry->debit_amount, 2) }}</td>
+                        <td class="text-end font-monospace">{{ number_format($entry->credit_amount, 2) }}</td>
+                        <td>{{ $entry->other_office_name ?? '' }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+            <tfoot>
+                <tr class="fw-bold">
+                    <td colspan="2" class="text-end">Total</td>
+                    <td class="text-end font-monospace">{{ number_format($voucher->total_debit, 2) }}</td>
+                    <td class="text-end font-monospace">{{ number_format($voucher->total_credit, 2) }}</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
 
-                            @for ($blank = $voucher->entries->count(); $blank < 10; $blank++)
-                                <tr>
-                                    <td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td>
-                                </tr>
-                            @endfor
-                        </tbody>
-                        <tfoot>
-                            <tr class="fw-bold">
-                                <td colspan="5" class="text-end">TOTAL :</td>
-                                <td class="text-end font-monospace">{{ number_format($voucher->total_debit, 2) }}</td>
-                                <td class="text-end font-monospace">{{ number_format($voucher->total_credit, 2) }}</td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-                <div class="text-center v-label py-1 border-top border-dark">CONTINUE AT THE BACK IF NECESSARY</div>
+        <!-- AMOUNT IN WORDS & HORIZONTAL SIGNATORIES -->
+        <div class="p-3">
+            <div class="mb-5" style="font-size: 10.5pt;">
+                <strong>Amount in words:</strong>
+                <span class="ms-1">**** {{ strtoupper($voucher->amount_in_words ?: (number_format($voucher->total_debit, 2) . ' TAKA ONLY')) }}</span>
             </div>
 
-            <!-- RIGHT SIGNATORIES -->
-            <div class="col-4 d-flex flex-column justify-content-between">
-                <div>
-                    @if ($voucher->isCashVoucher())
-                        <div class="sig-cell">
-                            <div style="font-size: 8.5pt; margin-bottom: 24px;">Received amount for purpose indicated above</div>
-                            <div class="border-top border-dark text-center v-label pt-1">PRINTED NAME AND SIGNATURE</div>
+            <div class="row text-center pt-4 mt-4">
+                <div class="col-4">
+                    <div class="mx-auto border-top border-dark pt-1" style="width: 80%;">
+                        <div style="font-size: 10pt;">Prepared By</div>
+                        <div class="fw-bold text-uppercase mt-2" style="font-size: 9.5pt;">
+                            {{ $voucher->preparedBy?->name ?: '-' }}
                         </div>
-                    @else
-                        <div class="sig-cell text-center" style="min-height: 90px; background: #f8f9fa;">
-                            <div class="v-label mb-1">REFERENCE / AUDIT STAMP</div>
-                            <div style="font-size: 8pt; color: #555;">
-                                FY: {{ $voucher->fiscalYear?->name }}<br>
-                                Status: {{ strtoupper($voucher->status) }}
-                            </div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="mx-auto border-top border-dark pt-1" style="width: 80%;">
+                        <div style="font-size: 10pt;">Checked By</div>
+                        <div class="fw-bold text-uppercase mt-2" style="font-size: 9.5pt;">
+                            {{ $voucher->checkedBy?->name ?: '' }}
                         </div>
-                    @endif
-
-                    <div class="sig-cell">
-                        <div class="v-label">PREPARED BY</div>
-                        <div class="mt-2 small fw-bold">{{ $voucher->preparedBy?->name ?: '-' }}</div>
                     </div>
-                    <div class="sig-cell">
-                        <div class="v-label">CHECKED BY</div>
-                        <div class="mt-2 small fw-bold">{{ $voucher->checkedBy?->name ?: '' }}</div>
-                    </div>
-                    <div class="sig-cell">
-                        <div class="v-label">APPROVED BY</div>
-                        <div class="mt-2 small fw-bold">{{ $voucher->approvedBy?->name ?: '' }}</div>
-                    </div>
-                    <div class="sig-cell">
-                        <div class="v-label">POSTED TO GENERAL LEDGER BY</div>
-                        <div class="mt-2 small fw-bold">{{ $voucher->postedGlBy?->name ?: '' }}</div>
-                    </div>
-                    <div class="sig-cell">
-                        <div class="v-label">POSTED TO SUBSIDIARY LEDGER BY</div>
-                        <div class="mt-2 small fw-bold">{{ $voucher->postedSlBy?->name ?: '' }}</div>
+                </div>
+                <div class="col-4">
+                    <div class="mx-auto border-top border-dark pt-1" style="width: 80%;">
+                        <div style="font-size: 10pt;">Approved By</div>
+                        <div class="fw-bold text-uppercase mt-2" style="font-size: 9.5pt;">
+                            {{ $voucher->approvedBy?->name ?: '' }}
+                        </div>
                     </div>
                 </div>
             </div>

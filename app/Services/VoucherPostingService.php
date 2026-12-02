@@ -77,6 +77,7 @@ class VoucherPostingService
                     $contraLines[] = [
                         'chart_of_account_id' => (int) $entry['chart_of_account_id'],
                         'amount'              => $lineAmt,
+                        'other_office_name'   => $entry['other_office_name'] ?? null,
                         'line_narration'      => $entry['line_narration'] ?? $data['narration'],
                         'codes'               => $this->resolveCodeParts((int) $entry['chart_of_account_id'], $entry),
                     ];
@@ -133,6 +134,7 @@ class VoucherPostingService
                         'sa2_code'            => $line['codes']['sa2_code'],
                         'ledger_folio'        => $line['codes']['ledger_folio'],
                         'cost_center_id'      => $data['cost_center_id'],
+                        'other_office_name'   => $line['other_office_name'] ?? null,
                         'debit_amount'        => $line['amount'],
                         'credit_amount'       => 0.00,
                         'line_narration'      => $line['line_narration'],
@@ -170,6 +172,7 @@ class VoucherPostingService
                         'sa2_code'            => $line['codes']['sa2_code'],
                         'ledger_folio'        => $line['codes']['ledger_folio'],
                         'cost_center_id'      => $data['cost_center_id'],
+                        'other_office_name'   => $line['other_office_name'] ?? null,
                         'debit_amount'        => 0.00,
                         'credit_amount'       => $line['amount'],
                         'line_narration'      => $line['line_narration'],
@@ -276,6 +279,7 @@ class VoucherPostingService
                 'sa2_code'            => $codes['sa2_code'],
                 'ledger_folio'        => $codes['ledger_folio'],
                 'cost_center_id'      => $costCenterId,
+                'other_office_name'   => $entry['other_office_name'] ?? null,
                 'debit_amount'        => $debit,
                 'credit_amount'       => $credit,
                 'line_narration'      => $entry['line_narration'] ?? null,

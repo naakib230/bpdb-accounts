@@ -15,6 +15,7 @@ class VoucherEntry extends Model
         'sa2_code',
         'ledger_folio',
         'cost_center_id',
+        'other_office_name',
         'debit_amount',
         'credit_amount',
         'line_narration',
