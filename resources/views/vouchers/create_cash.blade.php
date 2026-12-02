@@ -299,18 +299,6 @@
                         </tr>
                     </tbody>
                     <tfoot>
-                        <!-- Auto-Balancing Cash/Bank Row -->
-                        <tr class="v-auto-row" id="autoOffsetRow">
-                            <td class="font-monospace small fw-bold ps-2" id="offsetGla">101020</td>
-                            <td class="small fw-semibold text-success">
-                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i>
-                                <span id="offsetAccountName">101020-Cash in Bank (Auto-Balanced)</span>
-                            </td>
-                            <td class="text-end fw-bold font-monospace small" id="offsetDebit">0.00</td>
-                            <td class="text-end fw-bold font-monospace small" id="offsetCredit">0.00</td>
-                            <td class="small text-muted"></td>
-                            <td></td>
-                        </tr>
                         <tr class="fw-bold bg-light">
                             <td colspan="2" class="text-end pe-3">Total</td>
                             <td class="text-end font-monospace" id="totalDebitCell">0.00</td>
@@ -498,54 +486,39 @@ function updateCashRemoveButtons() {
 
 function onCashLineAmount(inputEl) {
     const row = inputEl.closest('tr');
-    const type = document.getElementById('cash_type').value;
-    const isPayment = type.endsWith('_payment');
+    const isDebit = inputEl.classList.contains('line-amt-debit');
     const val = parseFloat(inputEl.value) || 0;
     row.querySelector('.line-amount-hidden').value = val.toFixed(2);
 
-    if (isPayment) {
-        row.querySelector('.line-amt-credit').value = '';
-    } else {
-        row.querySelector('.line-amt-debit').value = '';
+    if (val > 0) {
+        if (isDebit) {
+            row.querySelector('.line-amt-credit').value = '';
+        } else {
+            row.querySelector('.line-amt-debit').value = '';
+        }
     }
     updatePreview();
 }
 
 function updatePreview() {
-    const type = document.getElementById('cash_type').value;
-    const isPayment = type.endsWith('_payment');
-    let total = 0;
+    let totalDebit = 0;
+    let totalCredit = 0;
 
     document.querySelectorAll('.cash-entry-row').forEach((row) => {
         const drInput = row.querySelector('.line-amt-debit');
         const crInput = row.querySelector('.line-amt-credit');
         const hiddenInput = row.querySelector('.line-amount-hidden');
 
-        if (isPayment) {
-            drInput.readOnly = false;
-            crInput.readOnly = true;
-            crInput.classList.add('bg-light');
-            drInput.classList.remove('bg-light');
-            if (parseFloat(crInput.value) > 0 && !parseFloat(drInput.value)) {
-                drInput.value = crInput.value;
-            }
-            crInput.value = '';
-            const amt = parseFloat(drInput.value) || 0;
-            hiddenInput.value = amt.toFixed(2);
-            total += amt;
-        } else {
-            crInput.readOnly = false;
-            drInput.readOnly = true;
-            drInput.classList.add('bg-light');
-            crInput.classList.remove('bg-light');
-            if (parseFloat(drInput.value) > 0 && !parseFloat(crInput.value)) {
-                crInput.value = drInput.value;
-            }
-            drInput.value = '';
-            const amt = parseFloat(crInput.value) || 0;
-            hiddenInput.value = amt.toFixed(2);
-            total += amt;
-        }
+        drInput.readOnly = false;
+        crInput.readOnly = false;
+        drInput.classList.remove('bg-light');
+        crInput.classList.remove('bg-light');
+
+        const dr = parseFloat(drInput.value) || 0;
+        const cr = parseFloat(crInput.value) || 0;
+        hiddenInput.value = (dr > 0 ? dr : cr).toFixed(2);
+        totalDebit += dr;
+        totalCredit += cr;
     });
 
     // Update line-by-line Cash/Bank Codes (130-140 excl. 131) in header
@@ -566,21 +539,9 @@ function updatePreview() {
             : '<span class="text-muted">No cash/bank code (130–140, excl. 131) selected yet.</span>';
     }
 
-    // Update offsetting Cash/Bank row
-    document.getElementById('offsetGla').textContent = '101020';
-    document.getElementById('offsetAccountName').textContent = '101020-Cash in Bank (Auto-Balanced)';
-
-    if (isPayment) {
-        document.getElementById('offsetDebit').textContent = '0.00';
-        document.getElementById('offsetCredit').textContent = total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    } else {
-        document.getElementById('offsetDebit').textContent = total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById('offsetCredit').textContent = '0.00';
-    }
-
-    const formatted = total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    document.getElementById('totalDebitCell').textContent = formatted;
-    document.getElementById('totalCreditCell').textContent = formatted;
+    const total = Math.max(totalDebit, totalCredit);
+    document.getElementById('totalDebitCell').textContent = totalDebit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('totalCreditCell').textContent = totalCredit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     document.getElementById('totalAmountHidden').value = total.toFixed(2);
     const words = total > 0 ? numberToWordsTaka(total) : '';
     document.getElementById('amountWordsLine').textContent = words ? ('**** ' + words.replace(/^Taka\s+/i, '').toUpperCase().replace(/\s+ONLY$/i, '') + ' TAKA ONLY') : '**** ZERO TAKA ONLY';
