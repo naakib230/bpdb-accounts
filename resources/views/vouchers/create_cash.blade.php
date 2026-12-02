@@ -149,18 +149,10 @@
                         </div>
                     </div>
 
-                    <!-- Transaction Mode & Bank Account -->
+                    <!-- Bank Account -->
                     <div class="row g-2 mt-2 pt-2 border-top">
-                        <div class="col-12 col-md-6">
-                            <label for="cash_type" class="v-label">Transaction Type <span class="text-danger">*</span></label>
-                            <select class="form-select v-select" id="cash_type" name="cash_type" required onchange="toggleCashFields(); updatePreview();">
-                                <option value="bank_payment" @selected(old('cash_type', 'bank_payment') === 'bank_payment')>Bank Payment (ব্যাংক চেক প্রদান)</option>
-                                <option value="cash_payment" @selected(old('cash_type') === 'cash_payment')>Cash Payment (নগদ প্রদান)</option>
-                                <option value="bank_receipt" @selected(old('cash_type') === 'bank_receipt')>Bank Receipt (ব্যাংক প্রাপ্তি)</option>
-                                <option value="cash_receipt" @selected(old('cash_type') === 'cash_receipt')>Cash Receipt (নগদ প্রাপ্তি)</option>
-                            </select>
-                        </div>
-                        <div class="col-12 col-md-6" id="bankAccountCol">
+                        <input type="hidden" id="cash_type" name="cash_type" value="{{ old('cash_type', 'bank_payment') }}">
+                        <div class="col-12" id="bankAccountCol">
                             <label for="bank_account_id" class="v-label">Bank Account <span class="text-danger">*</span></label>
                             <select class="form-select v-select" id="bank_account_id" name="bank_account_id" onchange="updatePreview()">
                                 <option value="">-- Select Bank Account --</option>
@@ -206,33 +198,7 @@
                 </div>
             </div>
 
-            <!-- 2. NAME & ADDRESS + AMOUNT (IN WORDS) -->
-            <div class="p-3 border-bottom border-dark">
-                <div class="row g-2 align-items-center mb-2">
-                    <div class="col-12 col-md-2"><label for="payee_payer_name" class="v-label mb-0">NAME &amp; ADDRESS :</label></div>
-                    <div class="col-12 col-md-5">
-                        <input type="text" class="form-control v-input" id="payee_payer_name" name="payee_payer_name" value="{{ old('payee_payer_name') }}" placeholder="Payee / Payer Full Name">
-                    </div>
-                    <div class="col-12 col-md-5">
-                        <input type="text" class="form-control v-input" id="payee_address" name="payee_address" value="{{ old('payee_address') }}" placeholder="Address / Office / Designation">
-                    </div>
-                </div>
-
-                <div class="row g-2 align-items-center">
-                    <div class="col-12 col-md-2"><label for="amount_in_words" class="v-label mb-0">AMOUNT (IN WORDS) :</label></div>
-                    <div class="col-12 col-md-7">
-                        <input type="text" class="form-control v-input fst-italic fw-semibold text-dark" id="amount_in_words" name="amount_in_words" value="{{ old('amount_in_words') }}" placeholder="Auto-generated in words...">
-                    </div>
-                    <div class="col-12 col-md-3">
-                        <div class="input-group input-group-sm">
-                            <span class="input-group-text fw-bold bg-dark text-white">TK.</span>
-                            <input type="text" class="form-control fw-bold text-end fs-6 bg-white" id="tkDisplay" value="0.00" readonly>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. IN PAYMENT OF | AMOUNT (TAKA) TABLE (1st Screenshot Style) -->
+            <!-- 2. IN PAYMENT OF | AMOUNT (TAKA) TABLE (1st Screenshot Style) -->
             <div class="p-3 border-bottom border-dark border-2">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <div style="width: 85px;"></div>
@@ -625,10 +591,8 @@ function updatePreview() {
     const formatted = total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     document.getElementById('totalDebitCell').textContent = formatted;
     document.getElementById('totalCreditCell').textContent = formatted;
-    document.getElementById('tkDisplay').value = formatted;
     document.getElementById('totalAmountHidden').value = total.toFixed(2);
     const words = total > 0 ? numberToWordsTaka(total) : '';
-    document.getElementById('amount_in_words').value = words;
     document.getElementById('amountWordsLine').textContent = words ? ('**** ' + words.replace(/^Taka\s+/i, '').toUpperCase().replace(/\s+ONLY$/i, '') + ' TAKA ONLY') : '**** ZERO TAKA ONLY';
     recheckAllBudgets();
 }
@@ -734,8 +698,6 @@ async function saveCashTemplate() {
         cash_type: document.getElementById('cash_type').value,
         cost_center_id: document.getElementById('cost_center_id').value || null,
         bank_account_id: document.getElementById('bank_account_id').value || null,
-        payee_payer_name: document.getElementById('payee_payer_name').value || null,
-        payee_address: document.getElementById('payee_address').value || null,
         narration: document.getElementById('narrationHidden').value || null,
         entries: entries,
     };
@@ -771,8 +733,6 @@ function loadCashTemplate(tplId) {
 
     if (tpl.cost_center_id) document.getElementById('cost_center_id').value = tpl.cost_center_id;
     if (tpl.bank_account_id) document.getElementById('bank_account_id').value = tpl.bank_account_id;
-    document.getElementById('payee_payer_name').value = tpl.payee_payer_name || '';
-    document.getElementById('payee_address').value = tpl.payee_address || '';
     const expInputs = document.querySelectorAll('.exp-line-input');
     expInputs.forEach(el => el.value = '');
     if (tpl.narration && expInputs.length > 0) {
