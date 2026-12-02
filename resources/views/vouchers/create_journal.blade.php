@@ -242,7 +242,7 @@
                         @for ($i = 0; $i < 2; $i++)
                             <tr class="entry-row">
                                 <td>
-                                    <input type="text" list="glCodesList" class="form-control form-control-sm font-monospace fw-bold coa-code-input" placeholder="Type Code..." autocomplete="off" oninput="onCoaCodeInput(this)" required>
+                                    <input type="text" list="glCodesList" class="form-control form-control-sm font-monospace fw-bold coa-code-input" placeholder="Type Code..." autocomplete="off" oninput="onCoaCodeInput(this)" onchange="onCoaCodeInput(this)" required>
                                     <input type="hidden" name="entries[{{ $i }}][chart_of_account_id]" class="coa-id-input" value="">
                                     <input type="hidden" name="entries[{{ $i }}][gla_code]" class="gla-input" value="">
                                 </td>
@@ -365,7 +365,7 @@ const journalTemplates = @json($templates->keyBy('id'));
 const budgetCache = {};
 const coaByCode = {
     @foreach ($accounts as $acc)
-        @json($acc->account_code): { id: {{ $acc->id }}, code: @json($acc->account_code), name: @json($acc->account_code . '-' . $acc->account_name) },
+        @json(strtoupper(trim($acc->account_code))): { id: {{ $acc->id }}, code: @json($acc->account_code), name: @json($acc->account_code . '-' . $acc->account_name) },
     @endforeach
 };
 const coaById = {
@@ -385,7 +385,7 @@ function updateJvPreview() {
 function onCoaCodeInput(inputEl) {
     const val = inputEl.value.trim();
     const row = inputEl.closest('tr');
-    const acc = coaByCode[val];
+    const acc = coaByCode[val.toUpperCase()];
     row.querySelector('.coa-id-input').value = acc ? acc.id : '';
     row.querySelector('.gla-input').value = acc ? acc.code : val;
     const nameInput = row.querySelector('.gl-name-input');
@@ -405,7 +405,7 @@ function addRow() {
     tr.className = 'entry-row';
     tr.innerHTML = `
         <td>
-            <input type="text" list="glCodesList" class="form-control form-control-sm font-monospace fw-bold coa-code-input" placeholder="Type Code..." autocomplete="off" oninput="onCoaCodeInput(this)" required>
+            <input type="text" list="glCodesList" class="form-control form-control-sm font-monospace fw-bold coa-code-input" placeholder="Type Code..." autocomplete="off" oninput="onCoaCodeInput(this)" onchange="onCoaCodeInput(this)" required>
             <input type="hidden" name="entries[${rowIndex}][chart_of_account_id]" class="coa-id-input" value="">
             <input type="hidden" name="entries[${rowIndex}][gla_code]" class="gla-input" value="">
         </td>
