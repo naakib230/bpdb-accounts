@@ -200,17 +200,18 @@
                         @for ($i = 0; $i < 2; $i++)
                             <tr class="entry-row">
                                 <td>
-                                    <input type="text" name="entries[{{ $i }}][gla_code]" class="v-code-input gla-input fw-bold" placeholder="A/C No" readonly>
-                                </td>
-                                <td>
-                                    <select name="entries[{{ $i }}][chart_of_account_id]" class="form-select form-select-sm coa-select mb-1" required onchange="onCoaChange(this)">
-                                        <option value="">-- Select G/L A/C Name --</option>
+                                    <select name="entries[{{ $i }}][chart_of_account_id]" class="form-select form-select-sm coa-select font-monospace fw-bold" required onchange="onCoaChange(this)">
+                                        <option value="">-- Code --</option>
                                         @foreach ($accounts as $acc)
-                                            <option value="{{ $acc->id }}" data-code="{{ $acc->account_code }}">
-                                                {{ $acc->account_code }}-{{ $acc->account_name }}
+                                            <option value="{{ $acc->id }}" data-code="{{ $acc->account_code }}" data-name="{{ $acc->account_code }}-{{ $acc->account_name }}">
+                                                {{ $acc->account_code }}
                                             </option>
                                         @endforeach
                                     </select>
+                                    <input type="hidden" name="entries[{{ $i }}][gla_code]" class="gla-input" value="">
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm bg-light gl-name-input fw-semibold mb-1" placeholder="Auto-filled G/L A/C Name" readonly>
                                     <input type="text" name="entries[{{ $i }}][line_narration]" class="form-control form-control-sm" placeholder="Line narration (optional)">
                                     <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
                                 </td>
@@ -302,7 +303,7 @@
 @push('scripts')
 <script>
 let rowIndex = 2;
-const accountOptionsHtml = `@foreach ($accounts as $acc)<option value="{{ $acc->id }}" data-code="{{ $acc->account_code }}">{{ $acc->account_code }} - {{ $acc->account_name }} ({{ ucfirst($acc->account_type) }})</option>@endforeach`;
+const accountOptionsHtml = `@foreach ($accounts as $acc)<option value="{{ $acc->id }}" data-code="{{ $acc->account_code }}" data-name="{{ $acc->account_code }}-{{ $acc->account_name }}">{{ $acc->account_code }}</option>@endforeach`;
 const journalTemplates = @json($templates->keyBy('id'));
 const budgetCache = {};
 
@@ -317,8 +318,11 @@ function updateJvPreview() {
 function onCoaChange(selectEl) {
     const opt = selectEl.options[selectEl.selectedIndex];
     const code = opt ? (opt.getAttribute('data-code') || '') : '';
+    const name = opt ? (opt.getAttribute('data-name') || '') : '';
     const row = selectEl.closest('tr');
     row.querySelector('.gla-input').value = code;
+    const nameInput = row.querySelector('.gl-name-input');
+    if (nameInput) nameInput.value = name;
     checkRowBudget(row);
 }
 
@@ -327,12 +331,15 @@ function addRow() {
     const tr = document.createElement('tr');
     tr.className = 'entry-row';
     tr.innerHTML = `
-        <td><input type="text" name="entries[${rowIndex}][gla_code]" class="v-code-input gla-input fw-bold" placeholder="A/C No" readonly></td>
         <td>
-            <select name="entries[${rowIndex}][chart_of_account_id]" class="form-select form-select-sm coa-select mb-1" required onchange="onCoaChange(this)">
-                <option value="">-- Select G/L A/C Name --</option>
+            <select name="entries[${rowIndex}][chart_of_account_id]" class="form-select form-select-sm coa-select font-monospace fw-bold" required onchange="onCoaChange(this)">
+                <option value="">-- Code --</option>
                 ${accountOptionsHtml}
             </select>
+            <input type="hidden" name="entries[${rowIndex}][gla_code]" class="gla-input" value="">
+        </td>
+        <td>
+            <input type="text" class="form-control form-control-sm bg-light gl-name-input fw-semibold mb-1" placeholder="Auto-filled G/L A/C Name" readonly>
             <input type="text" name="entries[${rowIndex}][line_narration]" class="form-control form-control-sm" placeholder="Line narration (optional)">
             <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
         </td>
@@ -586,8 +593,10 @@ function loadJournalTemplate(tplId) {
 
     (tpl.entries || []).forEach(item => {
         const tr = addRow();
-        tr.querySelector('.coa-select').value = item.chart_of_account_id || '';
-        tr.querySelector('.gla-input').value = item.gla_code || '';
+        const coaSel = tr.querySelector('.coa-select');
+        coaSel.value = item.chart_of_account_id || '';
+        onCoaChange(coaSel);
+        if (item.gla_code) tr.querySelector('.gla-input').value = item.gla_code;
         const officeInput = tr.querySelector('input[name$="[other_office_name]"]');
         if (officeInput) officeInput.value = item.other_office_name || '';
         const ln = tr.querySelector('input[name$="[line_narration]"]');

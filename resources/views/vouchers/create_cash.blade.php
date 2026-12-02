@@ -274,17 +274,18 @@
                     <tbody id="cashEntriesBody">
                         <tr class="cash-entry-row">
                             <td>
-                                <input type="text" name="entries[0][gla_code]" class="v-code-input gla-input fw-bold" placeholder="A/C No" readonly>
-                            </td>
-                            <td>
-                                <select name="entries[0][chart_of_account_id]" class="form-select form-select-sm coa-select" required onchange="onCoaChange(this)">
-                                    <option value="">-- Select G/L A/C Name --</option>
+                                <select name="entries[0][chart_of_account_id]" class="form-select form-select-sm coa-select font-monospace fw-bold" required onchange="onCoaChange(this)">
+                                    <option value="">-- Code --</option>
                                     @foreach ($expenseAndAssetAccounts as $acc)
-                                        <option value="{{ $acc->id }}" data-code="{{ $acc->account_code }}">
-                                            {{ $acc->account_code }}-{{ $acc->account_name }}
+                                        <option value="{{ $acc->id }}" data-code="{{ $acc->account_code }}" data-name="{{ $acc->account_code }}-{{ $acc->account_name }}">
+                                            {{ $acc->account_code }}
                                         </option>
                                     @endforeach
                                 </select>
+                                <input type="hidden" name="entries[0][gla_code]" class="gla-input" value="">
+                            </td>
+                            <td>
+                                <input type="text" class="form-control form-control-sm bg-light gl-name-input fw-semibold" placeholder="Auto-filled G/L A/C Name" readonly>
                                 <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
                             </td>
                             <td>
@@ -384,7 +385,7 @@
 @push('scripts')
 <script>
 let cashRowIdx = 1;
-const coaOptionsHtml = `@foreach ($expenseAndAssetAccounts as $acc)<option value="{{ $acc->id }}" data-code="{{ $acc->account_code }}">{{ $acc->account_code }} - {{ $acc->account_name }} ({{ ucfirst($acc->account_type) }})</option>@endforeach`;
+const coaOptionsHtml = `@foreach ($expenseAndAssetAccounts as $acc)<option value="{{ $acc->id }}" data-code="{{ $acc->account_code }}" data-name="{{ $acc->account_code }}-{{ $acc->account_name }}">{{ $acc->account_code }}</option>@endforeach`;
 const cashTemplates = @json($templates->keyBy('id'));
 const budgetCache = {};
 
@@ -418,8 +419,11 @@ function updateCvPreview() {
 function onCoaChange(selectEl) {
     const opt = selectEl.options[selectEl.selectedIndex];
     const code = opt ? (opt.getAttribute('data-code') || '') : '';
+    const name = opt ? (opt.getAttribute('data-name') || '') : '';
     const row = selectEl.closest('tr');
     row.querySelector('.gla-input').value = code;
+    const nameInput = row.querySelector('.gl-name-input');
+    if (nameInput) nameInput.value = name;
     checkRowBudget(row);
 }
 
@@ -428,12 +432,15 @@ function addCashEntryRow() {
     const tr = document.createElement('tr');
     tr.className = 'cash-entry-row';
     tr.innerHTML = `
-        <td><input type="text" name="entries[${cashRowIdx}][gla_code]" class="v-code-input gla-input fw-bold" placeholder="A/C No" readonly></td>
         <td>
-            <select name="entries[${cashRowIdx}][chart_of_account_id]" class="form-select form-select-sm coa-select" required onchange="onCoaChange(this)">
-                <option value="">-- Select G/L A/C Name --</option>
+            <select name="entries[${cashRowIdx}][chart_of_account_id]" class="form-select form-select-sm coa-select font-monospace fw-bold" required onchange="onCoaChange(this)">
+                <option value="">-- Code --</option>
                 ${coaOptionsHtml}
             </select>
+            <input type="hidden" name="entries[${cashRowIdx}][gla_code]" class="gla-input" value="">
+        </td>
+        <td>
+            <input type="text" class="form-control form-control-sm bg-light gl-name-input fw-semibold" placeholder="Auto-filled G/L A/C Name" readonly>
             <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
         </td>
         <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-debit" placeholder="0.00" oninput="onCashLineAmount(this)"></td>
@@ -704,8 +711,10 @@ function loadCashTemplate(tplId) {
     const isPayment = (tpl.cash_type || 'bank_payment').endsWith('_payment');
     (tpl.entries || []).forEach(item => {
         const tr = addCashEntryRow();
-        tr.querySelector('.coa-select').value = item.chart_of_account_id || '';
-        tr.querySelector('.gla-input').value = item.gla_code || '';
+        const coaSel = tr.querySelector('.coa-select');
+        coaSel.value = item.chart_of_account_id || '';
+        onCoaChange(coaSel);
+        if (item.gla_code) tr.querySelector('.gla-input').value = item.gla_code;
         const officeInput = tr.querySelector('input[name$="[other_office_name]"]');
         if (officeInput) officeInput.value = item.other_office_name || '';
 
