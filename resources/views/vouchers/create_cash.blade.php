@@ -300,7 +300,10 @@
                     </tbody>
                     <tfoot>
                         <tr class="fw-bold bg-light">
-                            <td colspan="2" class="text-end pe-3">Total</td>
+                            <td colspan="2" class="text-end pe-3">
+                                <span id="balanceStatusBadge" class="badge bg-secondary me-2">Out of Balance (Diff: ৳ 0.00)</span>
+                                Total
+                            </td>
                             <td class="text-end font-monospace" id="totalDebitCell">0.00</td>
                             <td class="text-end font-monospace" id="totalCreditCell">0.00</td>
                             <td colspan="2"></td>
@@ -540,6 +543,18 @@ function updatePreview() {
     document.getElementById('totalDebitCell').textContent = totalDebit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     document.getElementById('totalCreditCell').textContent = totalCredit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     document.getElementById('totalAmountHidden').value = total.toFixed(2);
+
+    const diff = Math.abs(totalDebit - totalCredit);
+    const badge = document.getElementById('balanceStatusBadge');
+    if (badge) {
+        if (totalDebit > 0 && diff < 0.01) {
+            badge.className = 'badge bg-success me-2';
+            badge.innerHTML = '<i class="fa-solid fa-check-circle me-1"></i>Balanced (৳ ' + totalDebit.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ')';
+        } else {
+            badge.className = 'badge bg-danger me-2';
+            badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-1"></i>Out of Balance (Diff: ৳ ' + diff.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ')';
+        }
+    }
     const words = total > 0 ? numberToWordsTaka(total) : '';
     document.getElementById('amountWordsLine').textContent = words ? ('**** ' + words.replace(/^Taka\s+/i, '').toUpperCase().replace(/\s+ONLY$/i, '') + ' TAKA ONLY') : '**** ZERO TAKA ONLY';
     recheckAllBudgets();
