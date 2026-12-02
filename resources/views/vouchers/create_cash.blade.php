@@ -232,17 +232,52 @@
                 </div>
             </div>
 
-            <!-- 3. IN PAYMENT OF | AMOUNT -->
-            <div class="row g-0 border-bottom border-dark border-2">
-                <div class="col-12 col-md-9 p-3 border-end border-dark">
-                    <div class="v-label text-center border-bottom pb-1 mb-2">IN PAYMENT OF (Narration / Particulars) <span class="text-danger">*</span></div>
-                    <textarea class="form-control v-input" id="narration" name="narration" rows="2" placeholder="Enter detailed payment/receipt purpose, bill/memo reference, sanction order..." required>{{ old('narration') }}</textarea>
+            <!-- 3. IN PAYMENT OF | AMOUNT (TAKA) TABLE (1st Screenshot Style) -->
+            <div class="p-3 border-bottom border-dark border-2">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <div style="width: 85px;"></div>
+                    <div class="text-center fw-semibold" style="font-size: 0.9rem;">
+                        IN PAYMENT OF (Narration / Particulars) <span class="text-danger">*</span>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2" onclick="addExplanationRow()">
+                        <i class="fa-solid fa-plus me-1"></i>Add Line
+                    </button>
                 </div>
-                <div class="col-12 col-md-3 p-3 d-flex flex-column justify-content-between bg-light bg-opacity-50">
-                    <div class="v-label text-center border-bottom pb-1 mb-2">AMOUNT (TK.)</div>
-                    <div class="text-end fw-bold fs-4 text-success my-auto" id="inPaymentAmountDisplay">৳ 0.00</div>
-                    <div class="text-muted text-end" style="font-size: 0.7rem;">Auto-summed from Accounting Entries</div>
-                </div>
+                <input type="hidden" name="narration" id="narrationHidden" value="{{ old('narration') }}">
+                <table class="table table-sm v-table mb-0" id="explanationTable">
+                    <thead>
+                        <tr style="background-color: #a6a6a6;">
+                            <th colspan="2" class="text-center text-dark fw-bold" style="width: 72%; letter-spacing: 0.18em;">IN PAYMENT OF</th>
+                            <th class="text-center fw-bold" style="width: 24%; color: #0000cc; letter-spacing: 0.12em;">AMOUNT (Taka)</th>
+                            <th style="width: 4%;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="explanationBody">
+                        @for ($row = 1; $row <= 4; $row++)
+                            <tr class="exp-row">
+                                <td class="text-center fw-semibold exp-row-num" style="width: 5%;">{{ $row }}</td>
+                                <td style="width: 67%;">
+                                    <input type="text" class="form-control form-control-sm border-0 bg-transparent exp-line-input" placeholder="{{ $row === 1 ? 'Enter detailed payment/receipt purpose, bill/memo reference...' : '' }}" oninput="syncExplanation()">
+                                </td>
+                                <td style="width: 24%;">
+                                    <input type="number" step="0.01" min="0" class="form-control form-control-sm border-0 bg-transparent text-end exp-amt-input" placeholder="-" oninput="syncExplanation()">
+                                </td>
+                                <td class="text-center" style="width: 4%;">
+                                    <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeExplanationRow(this)" title="Remove">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        @endfor
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td colspan="2" class="text-center">Total Amount</td>
+                            <td class="text-end font-monospace pe-2" id="expTotalAmount">-</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
             </div>
 
             <!-- 4. FULL-WIDTH ACCOUNTING ENTRY TABLE (1st Screenshot Style) -->
@@ -591,7 +626,6 @@ function updatePreview() {
     document.getElementById('totalDebitCell').textContent = formatted;
     document.getElementById('totalCreditCell').textContent = formatted;
     document.getElementById('tkDisplay').value = formatted;
-    document.getElementById('inPaymentAmountDisplay').textContent = '৳ ' + formatted;
     document.getElementById('totalAmountHidden').value = total.toFixed(2);
     const words = total > 0 ? numberToWordsTaka(total) : '';
     document.getElementById('amount_in_words').value = words;
@@ -702,7 +736,7 @@ async function saveCashTemplate() {
         bank_account_id: document.getElementById('bank_account_id').value || null,
         payee_payer_name: document.getElementById('payee_payer_name').value || null,
         payee_address: document.getElementById('payee_address').value || null,
-        narration: document.getElementById('narration').value || null,
+        narration: document.getElementById('narrationHidden').value || null,
         entries: entries,
     };
 
@@ -739,7 +773,14 @@ function loadCashTemplate(tplId) {
     if (tpl.bank_account_id) document.getElementById('bank_account_id').value = tpl.bank_account_id;
     document.getElementById('payee_payer_name').value = tpl.payee_payer_name || '';
     document.getElementById('payee_address').value = tpl.payee_address || '';
-    document.getElementById('narration').value = tpl.narration || '';
+    const expInputs = document.querySelectorAll('.exp-line-input');
+    expInputs.forEach(el => el.value = '');
+    if (tpl.narration && expInputs.length > 0) {
+        tpl.narration.split(' | ').forEach((p, idx) => {
+            if (expInputs[idx]) expInputs[idx].value = p;
+        });
+    }
+    syncExplanation();
 
     const tbody = document.getElementById('cashEntriesBody');
     tbody.innerHTML = '';
@@ -813,9 +854,67 @@ function numberToWordsTaka(amount) {
     return result + ' Only';
 }
 
+function addExplanationRow() {
+    const tbody = document.getElementById('explanationBody');
+    const tr = document.createElement('tr');
+    tr.className = 'exp-row';
+    tr.innerHTML = `
+        <td class="text-center fw-semibold exp-row-num" style="width: 5%;"></td>
+        <td style="width: 67%;">
+            <input type="text" class="form-control form-control-sm border-0 bg-transparent exp-line-input" oninput="syncExplanation()">
+        </td>
+        <td style="width: 24%;">
+            <input type="number" step="0.01" min="0" class="form-control form-control-sm border-0 bg-transparent text-end exp-amt-input" placeholder="-" oninput="syncExplanation()">
+        </td>
+        <td class="text-center" style="width: 4%;">
+            <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeExplanationRow(this)" title="Remove">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        </td>
+    `;
+    tbody.appendChild(tr);
+    renumberExplanationRows();
+}
+
+function removeExplanationRow(btn) {
+    const rows = document.querySelectorAll('.exp-row');
+    if (rows.length > 1) {
+        btn.closest('tr').remove();
+        renumberExplanationRows();
+        syncExplanation();
+    }
+}
+
+function renumberExplanationRows() {
+    const rows = document.querySelectorAll('.exp-row');
+    rows.forEach((row, idx) => {
+        row.querySelector('.exp-row-num').textContent = idx + 1;
+        const btn = row.querySelector('button[onclick^="removeExplanationRow"]');
+        if (btn) btn.disabled = rows.length <= 1;
+    });
+}
+
+function syncExplanation() {
+    const lines = [];
+    document.querySelectorAll('.exp-line-input').forEach(el => {
+        const v = el.value.trim();
+        if (v) lines.push(v);
+    });
+    document.getElementById('narrationHidden').value = lines.join(' | ');
+
+    let total = 0;
+    document.querySelectorAll('.exp-amt-input').forEach(el => {
+        total += parseFloat(el.value) || 0;
+    });
+    document.getElementById('expTotalAmount').textContent = total > 0
+        ? total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : '-';
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     toggleCashFields();
     updateCvPreview();
+    syncExplanation();
 });
 </script>
 @endpush
