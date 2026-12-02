@@ -91,7 +91,20 @@
                 <i class="fa-solid fa-file-invoice-dollar text-success me-2"></i>CASH VOUCHER (BPDB Standard Format)
             </h5>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <!-- Template Selector & Save -->
+            <div class="input-group input-group-sm" style="width: auto;">
+                <span class="input-group-text bg-white"><i class="fa-solid fa-layer-group text-primary"></i></span>
+                <select id="templateSelector" class="form-select form-select-sm" style="max-width: 210px;" onchange="loadCashTemplate(this.value)">
+                    <option value="">-- Load Template --</option>
+                    @foreach ($templates as $tpl)
+                        <option value="{{ $tpl->id }}">{{ $tpl->name }}</option>
+                    @endforeach
+                </select>
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="saveCashTemplate()" title="Save current form as reusable template">
+                    <i class="fa-regular fa-bookmark me-1"></i>Save Template
+                </button>
+            </div>
             <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
                 <i class="fa-solid fa-calendar-check me-1"></i>FY: {{ $currentFy?->name ?? 'N/A' }}
             </span>
@@ -125,7 +138,7 @@
                             <label for="cost_center_id" class="v-label mb-0">OFFICE (Cost Center) <span class="text-danger">*</span> :</label>
                         </div>
                         <div class="col">
-                            <select class="form-select v-select" id="cost_center_id" name="cost_center_id" required>
+                            <select class="form-select v-select" id="cost_center_id" name="cost_center_id" required onchange="recheckAllBudgets()">
                                 <option value="">-- Select Office / Cost Center --</option>
                                 @foreach ($costCenters as $cc)
                                     <option value="{{ $cc->id }}" @selected(old('cost_center_id') == $cc->id)>
@@ -277,6 +290,7 @@
                                                     </option>
                                                 @endforeach
                                             </select>
+                                            <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
                                         </td>
                                         <td>
                                             <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-debit" placeholder="0.00" oninput="onCashLineAmount(this)">
@@ -362,6 +376,13 @@
             </div>
         </div>
 
+        <!-- Budget Alert Summary Banner -->
+        <div id="budgetWarningBanner" class="alert alert-warning border-warning shadow-sm mt-3 mb-0 d-none">
+            <i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>
+            <strong>বাজেট সতর্কবার্তা (Budget Alert):</strong>
+            <span id="budgetWarningText"></span>
+        </div>
+
         <!-- Submission Buttons -->
         <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
             <a href="{{ route('vouchers.index') }}" class="btn btn-outline-secondary rounded-pill px-4">
@@ -384,6 +405,8 @@
 <script>
 let cashRowIdx = 1;
 const coaOptionsHtml = `@foreach ($expenseAndAssetAccounts as $acc)<option value="{{ $acc->id }}" data-code="{{ $acc->account_code }}">{{ $acc->account_code }} - {{ $acc->account_name }} ({{ ucfirst($acc->account_type) }})</option>@endforeach`;
+const cashTemplates = @json($templates->keyBy('id'));
+const budgetCache = {};
 
 function toggleCashFields() {
     const type = document.getElementById('cash_type').value;
@@ -420,6 +443,7 @@ function onCoaChange(selectEl) {
     row.querySelector('.gla-input').value = parts[0] || code;
     row.querySelector('.sa1-input').value = parts[1] || '';
     row.querySelector('.sa2-input').value = parts[2] || '';
+    checkRowBudget(row);
 }
 
 function addCashEntryRow() {
@@ -436,6 +460,7 @@ function addCashEntryRow() {
                 <option value="">-- Select Account Head --</option>
                 ${coaOptionsHtml}
             </select>
+            <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
         </td>
         <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-debit" placeholder="0.00" oninput="onCashLineAmount(this)"></td>
         <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-credit" placeholder="0.00" oninput="onCashLineAmount(this)"></td>
@@ -450,6 +475,7 @@ function addCashEntryRow() {
     cashRowIdx++;
     updateCashRemoveButtons();
     updatePreview();
+    return tr;
 }
 
 function removeCashRow(btn) {
@@ -554,6 +580,178 @@ function updatePreview() {
     document.getElementById('inPaymentAmountDisplay').textContent = '৳ ' + formatted;
     document.getElementById('totalAmountHidden').value = total.toFixed(2);
     document.getElementById('amount_in_words').value = total > 0 ? numberToWordsTaka(total) : '';
+    recheckAllBudgets();
+}
+
+async function checkRowBudget(row) {
+    const ccId = document.getElementById('cost_center_id').value;
+    const coaId = row.querySelector('.coa-select')?.value;
+    const badgeEl = row.querySelector('.budget-badge');
+    if (!badgeEl) return;
+
+    if (!ccId || !coaId) {
+        badgeEl.innerHTML = '';
+        updateBudgetBanner();
+        return;
+    }
+
+    const cacheKey = `${ccId}_${coaId}`;
+    let data = budgetCache[cacheKey];
+    if (!data) {
+        try {
+            const res = await fetch(`{{ route('vouchers.budget_check') }}?cost_center_id=${ccId}&chart_of_account_id=${coaId}`);
+            data = await res.json();
+            budgetCache[cacheKey] = data;
+        } catch (e) {
+            return;
+        }
+    }
+
+    if (!data.is_expense) {
+        badgeEl.innerHTML = '';
+        updateBudgetBanner();
+        return;
+    }
+
+    const lineAmt = parseFloat(row.querySelector('.line-amount-hidden')?.value) || 0;
+    const type = document.getElementById('cash_type').value;
+    const isPayment = type.endsWith('_payment');
+
+    if (!data.has_budget) {
+        badgeEl.innerHTML = `<span class="text-warning-emphasis"><i class="fa-solid fa-circle-info me-1"></i>No budget allocated for this Cost Center</span>`;
+        row.dataset.budgetExceeded = isPayment && lineAmt > 0 ? '1' : '0';
+        row.dataset.budgetMsg = `${data.account_code} (${data.account_name}): কোনো বাজেট বরাদ্দ নেই`;
+    } else {
+        const rem = parseFloat(data.remaining);
+        const remFmt = rem.toLocaleString('en-US', { minimumFractionDigits: 2 });
+        if (isPayment && lineAmt > rem) {
+            const over = (lineAmt - rem).toLocaleString('en-US', { minimumFractionDigits: 2 });
+            badgeEl.innerHTML = `<span class="text-danger fw-bold"><i class="fa-solid fa-triangle-exclamation me-1"></i>Budget Exceeded! Remaining: ৳ ${remFmt} (Shortfall: ৳ ${over})</span>`;
+            row.dataset.budgetExceeded = '1';
+            row.dataset.budgetMsg = `${data.account_code} - অবশিষ্ট বাজেট ৳ ${remFmt}, ঘাটতি ৳ ${over}`;
+        } else {
+            badgeEl.innerHTML = `<span class="text-success fw-semibold"><i class="fa-solid fa-wallet me-1"></i>Remaining Budget: ৳ ${remFmt}</span>`;
+            row.dataset.budgetExceeded = '0';
+        }
+    }
+    updateBudgetBanner();
+}
+
+function recheckAllBudgets() {
+    document.querySelectorAll('.cash-entry-row').forEach(row => checkRowBudget(row));
+}
+
+function updateBudgetBanner() {
+    const warnings = [];
+    document.querySelectorAll('.cash-entry-row').forEach(row => {
+        if (row.dataset.budgetExceeded === '1' && row.dataset.budgetMsg) {
+            warnings.push(row.dataset.budgetMsg);
+        }
+    });
+    const banner = document.getElementById('budgetWarningBanner');
+    if (warnings.length > 0) {
+        document.getElementById('budgetWarningText').textContent = warnings.join(' | ');
+        banner.classList.remove('d-none');
+    } else {
+        banner.classList.add('d-none');
+    }
+}
+
+async function saveCashTemplate() {
+    const name = prompt('টেমপ্লেটের নাম লিখুন (যেমন: Monthly Office Electricity Bill):');
+    if (!name || !name.trim()) return;
+
+    const entries = [];
+    document.querySelectorAll('.cash-entry-row').forEach(row => {
+        const coaId = row.querySelector('.coa-select')?.value;
+        if (!coaId) return;
+        entries.push({
+            chart_of_account_id: coaId,
+            gla_code: row.querySelector('.gla-input')?.value || '',
+            sa1_code: row.querySelector('.sa1-input')?.value || '',
+            sa2_code: row.querySelector('.sa2-input')?.value || '',
+            ledger_folio: row.querySelector('input[name$="[ledger_folio]"]')?.value || '',
+            amount: parseFloat(row.querySelector('.line-amount-hidden')?.value) || 0,
+        });
+    });
+
+    if (entries.length === 0) {
+        alert('টেমপ্লেট সংরক্ষণ করতে অন্তত একটি Account Head নির্বাচন করুন।');
+        return;
+    }
+
+    const payload = {
+        name: name.trim(),
+        voucher_type: 'cash_voucher',
+        cash_type: document.getElementById('cash_type').value,
+        cost_center_id: document.getElementById('cost_center_id').value || null,
+        bank_account_id: document.getElementById('bank_account_id').value || null,
+        payee_payer_name: document.getElementById('payee_payer_name').value || null,
+        payee_address: document.getElementById('payee_address').value || null,
+        narration: document.getElementById('narration').value || null,
+        entries: entries,
+    };
+
+    const res = await fetch(`{{ route('vouchers.templates.store') }}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json',
+        },
+        body: JSON.stringify(payload),
+    });
+
+    const json = await res.json();
+    if (json.success && json.template) {
+        cashTemplates[json.template.id] = json.template;
+        const sel = document.getElementById('templateSelector');
+        const opt = new Option(json.template.name, json.template.id, true, true);
+        sel.add(opt);
+        alert('টেমপ্লেট সফলভাবে সংরক্ষণ করা হয়েছে!');
+    } else {
+        alert('টেমপ্লেট সংরক্ষণ করা যায়নি। অনুগ্রহ করে তথ্য যাচাই করুন।');
+    }
+}
+
+function loadCashTemplate(tplId) {
+    const tpl = cashTemplates[tplId];
+    if (!tpl) return;
+
+    if (tpl.cash_type) document.getElementById('cash_type').value = tpl.cash_type;
+    toggleCashFields();
+
+    if (tpl.cost_center_id) document.getElementById('cost_center_id').value = tpl.cost_center_id;
+    if (tpl.bank_account_id) document.getElementById('bank_account_id').value = tpl.bank_account_id;
+    document.getElementById('payee_payer_name').value = tpl.payee_payer_name || '';
+    document.getElementById('payee_address').value = tpl.payee_address || '';
+    document.getElementById('narration').value = tpl.narration || '';
+
+    const tbody = document.getElementById('cashEntriesBody');
+    tbody.innerHTML = '';
+    cashRowIdx = 0;
+
+    const isPayment = (tpl.cash_type || 'bank_payment').endsWith('_payment');
+    (tpl.entries || []).forEach(item => {
+        const tr = addCashEntryRow();
+        tr.querySelector('.coa-select').value = item.chart_of_account_id || '';
+        tr.querySelector('.gla-input').value = item.gla_code || '';
+        tr.querySelector('.sa1-input').value = item.sa1_code || '';
+        tr.querySelector('.sa2-input').value = item.sa2_code || '';
+        const lf = tr.querySelector('input[name$="[ledger_folio]"]');
+        if (lf) lf.value = item.ledger_folio || '';
+
+        const amt = parseFloat(item.amount) || 0;
+        if (isPayment) {
+            tr.querySelector('.line-amt-debit').value = amt > 0 ? amt.toFixed(2) : '';
+        } else {
+            tr.querySelector('.line-amt-credit').value = amt > 0 ? amt.toFixed(2) : '';
+        }
+        tr.querySelector('.line-amount-hidden').value = amt.toFixed(2);
+    });
+
+    if (cashRowIdx === 0) addCashEntryRow();
+    updatePreview();
 }
 
 function numberToWordsTaka(amount) {

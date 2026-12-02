@@ -88,7 +88,20 @@
                 <i class="fa-solid fa-book-journal-whills text-primary me-2"></i>JOURNAL VOUCHER (BPDB Standard Format)
             </h5>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <!-- Template Selector & Save -->
+            <div class="input-group input-group-sm" style="width: auto;">
+                <span class="input-group-text bg-white"><i class="fa-solid fa-layer-group text-primary"></i></span>
+                <select id="templateSelector" class="form-select form-select-sm" style="max-width: 210px;" onchange="loadJournalTemplate(this.value)">
+                    <option value="">-- Load Template --</option>
+                    @foreach ($templates as $tpl)
+                        <option value="{{ $tpl->id }}">{{ $tpl->name }}</option>
+                    @endforeach
+                </select>
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="saveJournalTemplate()" title="Save current form as reusable template">
+                    <i class="fa-regular fa-bookmark me-1"></i>Save Template
+                </button>
+            </div>
             <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
                 <i class="fa-solid fa-calendar-check me-1"></i>FY: {{ $currentFy?->name ?? 'N/A' }}
             </span>
@@ -121,7 +134,7 @@
                             <label for="cost_center_id" class="v-label mb-0">OFFICE (Cost Center) <span class="text-danger">*</span> :</label>
                         </div>
                         <div class="col">
-                            <select class="form-select v-select" id="cost_center_id" name="cost_center_id" required>
+                            <select class="form-select v-select" id="cost_center_id" name="cost_center_id" required onchange="recheckAllBudgets()">
                                 <option value="">-- Select Office / Cost Center --</option>
                                 @foreach ($costCenters as $cc)
                                     <option value="{{ $cc->id }}" @selected(old('cost_center_id') == $cc->id)>
@@ -204,6 +217,7 @@
                                                     @endforeach
                                                 </select>
                                                 <input type="text" name="entries[{{ $i }}][line_narration]" class="form-control form-control-sm" placeholder="Line narration (optional)">
+                                                <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
                                             </td>
                                             <td>
                                                 <input type="number" step="0.01" min="0" name="entries[{{ $i }}][debit_amount]" class="form-control form-control-sm text-end debit-input" placeholder="0.00" oninput="calculateTotals(this, 'debit')">
@@ -281,6 +295,13 @@
             </div>
         </div>
 
+        <!-- Budget Alert Summary Banner -->
+        <div id="budgetWarningBanner" class="alert alert-warning border-warning shadow-sm mt-3 mb-0 d-none">
+            <i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>
+            <strong>বাজেট সতর্কবার্তা (Budget Alert):</strong>
+            <span id="budgetWarningText"></span>
+        </div>
+
         <!-- Submission Buttons -->
         <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
             <a href="{{ route('vouchers.index') }}" class="btn btn-outline-secondary rounded-pill px-4">
@@ -303,6 +324,8 @@
 <script>
 let rowIndex = 2;
 const accountOptionsHtml = `@foreach ($accounts as $acc)<option value="{{ $acc->id }}" data-code="{{ $acc->account_code }}">{{ $acc->account_code }} - {{ $acc->account_name }} ({{ ucfirst($acc->account_type) }})</option>@endforeach`;
+const journalTemplates = @json($templates->keyBy('id'));
+const budgetCache = {};
 
 function updateJvPreview() {
     const dateVal = document.getElementById('date').value;
@@ -320,6 +343,7 @@ function onCoaChange(selectEl) {
     row.querySelector('.gla-input').value = parts[0] || code;
     row.querySelector('.sa1-input').value = parts[1] || '';
     row.querySelector('.sa2-input').value = parts[2] || '';
+    checkRowBudget(row);
 }
 
 function addRow() {
@@ -337,6 +361,7 @@ function addRow() {
                 ${accountOptionsHtml}
             </select>
             <input type="text" name="entries[${rowIndex}][line_narration]" class="form-control form-control-sm" placeholder="Line narration (optional)">
+            <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
         </td>
         <td>
             <input type="number" step="0.01" min="0" name="entries[${rowIndex}][debit_amount]" class="form-control form-control-sm text-end debit-input" placeholder="0.00" oninput="calculateTotals(this, 'debit')">
@@ -353,6 +378,7 @@ function addRow() {
     tbody.appendChild(tr);
     rowIndex++;
     updateRemoveButtons();
+    return tr;
 }
 
 function removeRow(btn) {
@@ -407,6 +433,166 @@ function calculateTotals(inputEl = null, type = null) {
         badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-1"></i>Out of Balance (Diff: ৳ ' + diff.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ')';
         submitBtn.disabled = true;
     }
+    recheckAllBudgets();
+}
+
+async function checkRowBudget(row) {
+    const ccId = document.getElementById('cost_center_id').value;
+    const coaId = row.querySelector('.coa-select')?.value;
+    const badgeEl = row.querySelector('.budget-badge');
+    if (!badgeEl) return;
+
+    if (!ccId || !coaId) {
+        badgeEl.innerHTML = '';
+        updateBudgetBanner();
+        return;
+    }
+
+    const cacheKey = `${ccId}_${coaId}`;
+    let data = budgetCache[cacheKey];
+    if (!data) {
+        try {
+            const res = await fetch(`{{ route('vouchers.budget_check') }}?cost_center_id=${ccId}&chart_of_account_id=${coaId}`);
+            data = await res.json();
+            budgetCache[cacheKey] = data;
+        } catch (e) {
+            return;
+        }
+    }
+
+    if (!data.is_expense) {
+        badgeEl.innerHTML = '';
+        updateBudgetBanner();
+        return;
+    }
+
+    const debitAmt = parseFloat(row.querySelector('.debit-input')?.value) || 0;
+
+    if (!data.has_budget) {
+        badgeEl.innerHTML = `<span class="text-warning-emphasis"><i class="fa-solid fa-circle-info me-1"></i>No budget allocated for this Cost Center</span>`;
+        row.dataset.budgetExceeded = debitAmt > 0 ? '1' : '0';
+        row.dataset.budgetMsg = `${data.account_code} (${data.account_name}): কোনো বাজেট বরাদ্দ নেই`;
+    } else {
+        const rem = parseFloat(data.remaining);
+        const remFmt = rem.toLocaleString('en-US', { minimumFractionDigits: 2 });
+        if (debitAmt > rem) {
+            const over = (debitAmt - rem).toLocaleString('en-US', { minimumFractionDigits: 2 });
+            badgeEl.innerHTML = `<span class="text-danger fw-bold"><i class="fa-solid fa-triangle-exclamation me-1"></i>Budget Exceeded! Remaining: ৳ ${remFmt} (Shortfall: ৳ ${over})</span>`;
+            row.dataset.budgetExceeded = '1';
+            row.dataset.budgetMsg = `${data.account_code} - অবশিষ্ট বাজেট ৳ ${remFmt}, ঘাটতি ৳ ${over}`;
+        } else {
+            badgeEl.innerHTML = `<span class="text-success fw-semibold"><i class="fa-solid fa-wallet me-1"></i>Remaining Budget: ৳ ${remFmt}</span>`;
+            row.dataset.budgetExceeded = '0';
+        }
+    }
+    updateBudgetBanner();
+}
+
+function recheckAllBudgets() {
+    document.querySelectorAll('.entry-row').forEach(row => checkRowBudget(row));
+}
+
+function updateBudgetBanner() {
+    const warnings = [];
+    document.querySelectorAll('.entry-row').forEach(row => {
+        if (row.dataset.budgetExceeded === '1' && row.dataset.budgetMsg) {
+            warnings.push(row.dataset.budgetMsg);
+        }
+    });
+    const banner = document.getElementById('budgetWarningBanner');
+    if (warnings.length > 0) {
+        document.getElementById('budgetWarningText').textContent = warnings.join(' | ');
+        banner.classList.remove('d-none');
+    } else {
+        banner.classList.add('d-none');
+    }
+}
+
+async function saveJournalTemplate() {
+    const name = prompt('টেমপ্লেটের নাম লিখুন (যেমন: Monthly Salary Adjustment):');
+    if (!name || !name.trim()) return;
+
+    const entries = [];
+    document.querySelectorAll('.entry-row').forEach(row => {
+        const coaId = row.querySelector('.coa-select')?.value;
+        if (!coaId) return;
+        entries.push({
+            chart_of_account_id: coaId,
+            gla_code: row.querySelector('.gla-input')?.value || '',
+            sa1_code: row.querySelector('.sa1-input')?.value || '',
+            sa2_code: row.querySelector('.sa2-input')?.value || '',
+            ledger_folio: row.querySelector('input[name$="[ledger_folio]"]')?.value || '',
+            line_narration: row.querySelector('input[name$="[line_narration]"]')?.value || '',
+            debit_amount: parseFloat(row.querySelector('.debit-input')?.value) || 0,
+            credit_amount: parseFloat(row.querySelector('.credit-input')?.value) || 0,
+        });
+    });
+
+    if (entries.length < 2) {
+        alert('জার্নাল টেমপ্লেট সংরক্ষণ করতে অন্তত দুইটি Account Head নির্বাচন করুন।');
+        return;
+    }
+
+    const payload = {
+        name: name.trim(),
+        voucher_type: 'journal_voucher',
+        cost_center_id: document.getElementById('cost_center_id').value || null,
+        narration: document.getElementById('narration').value || null,
+        entries: entries,
+    };
+
+    const res = await fetch(`{{ route('vouchers.templates.store') }}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json',
+        },
+        body: JSON.stringify(payload),
+    });
+
+    const json = await res.json();
+    if (json.success && json.template) {
+        journalTemplates[json.template.id] = json.template;
+        const sel = document.getElementById('templateSelector');
+        const opt = new Option(json.template.name, json.template.id, true, true);
+        sel.add(opt);
+        alert('টেমপ্লেট সফলভাবে সংরক্ষণ করা হয়েছে!');
+    } else {
+        alert('টেমপ্লেট সংরক্ষণ করা যায়নি। অনুগ্রহ করে তথ্য যাচাই করুন।');
+    }
+}
+
+function loadJournalTemplate(tplId) {
+    const tpl = journalTemplates[tplId];
+    if (!tpl) return;
+
+    if (tpl.cost_center_id) document.getElementById('cost_center_id').value = tpl.cost_center_id;
+    document.getElementById('narration').value = tpl.narration || '';
+
+    const tbody = document.getElementById('entriesBody');
+    tbody.innerHTML = '';
+    rowIndex = 0;
+
+    (tpl.entries || []).forEach(item => {
+        const tr = addRow();
+        tr.querySelector('.coa-select').value = item.chart_of_account_id || '';
+        tr.querySelector('.gla-input').value = item.gla_code || '';
+        tr.querySelector('.sa1-input').value = item.sa1_code || '';
+        tr.querySelector('.sa2-input').value = item.sa2_code || '';
+        const lf = tr.querySelector('input[name$="[ledger_folio]"]');
+        if (lf) lf.value = item.ledger_folio || '';
+        const ln = tr.querySelector('input[name$="[line_narration]"]');
+        if (ln) ln.value = item.line_narration || '';
+
+        const dr = parseFloat(item.debit_amount) || 0;
+        const cr = parseFloat(item.credit_amount) || 0;
+        tr.querySelector('.debit-input').value = dr > 0 ? dr.toFixed(2) : '';
+        tr.querySelector('.credit-input').value = cr > 0 ? cr.toFixed(2) : '';
+    });
+
+    while (rowIndex < 2) addRow();
+    calculateTotals();
 }
 
 document.addEventListener('DOMContentLoaded', function () {

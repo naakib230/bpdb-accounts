@@ -6,12 +6,15 @@ use App\Http\Requests\StoreVoucherRequest;
 use App\Models\AccountingPeriod;
 use App\Models\AuditLog;
 use App\Models\BankAccount;
+use App\Models\Budget;
 use App\Models\ChartOfAccount;
 use App\Models\CostCenter;
 use App\Models\FiscalYear;
 use App\Models\Voucher;
 use App\Models\VoucherEntry;
+use App\Models\VoucherTemplate;
 use App\Services\VoucherPostingService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -90,6 +93,7 @@ class VoucherController extends Controller
         $expenseAndAssetAccounts = ChartOfAccount::leaf()->whereIn('account_type', ['expense', 'asset', 'liability', 'revenue'])->get();
 
         $periods = $currentFy ? $currentFy->periods()->where('status', 'open')->get() : collect();
+        $templates = VoucherTemplate::where('voucher_type', 'cash_voucher')->orderBy('name')->get();
 
         return view('vouchers.create_cash', compact(
             'costCenters',
@@ -97,7 +101,8 @@ class VoucherController extends Controller
             'cashAccount',
             'expenseAndAssetAccounts',
             'currentFy',
-            'periods'
+            'periods',
+            'templates'
         ));
     }
 
@@ -125,8 +130,9 @@ class VoucherController extends Controller
 
         $accounts = ChartOfAccount::leaf()->orderBy('account_code')->get();
         $periods = $currentFy ? $currentFy->periods()->where('status', 'open')->get() : collect();
+        $templates = VoucherTemplate::where('voucher_type', 'journal_voucher')->orderBy('name')->get();
 
-        return view('vouchers.create_journal', compact('costCenters', 'accounts', 'currentFy', 'periods'));
+        return view('vouchers.create_journal', compact('costCenters', 'accounts', 'currentFy', 'periods', 'templates'));
     }
 
     public function storeJournal(StoreVoucherRequest $request): RedirectResponse
@@ -211,5 +217,101 @@ class VoucherController extends Controller
         AuditLog::log('DELETE_VOUCHER', "ভাউচার {$num} মুছে ফেলা হয়েছে।");
 
         return redirect()->route('vouchers.index')->with('success', "ভাউচার {$num} সফলভাবে মুছে ফেলা হয়েছে।");
+    }
+
+    public function checkBudget(Request $request): JsonResponse
+    {
+        $costCenterId = (int) $request->query('cost_center_id');
+        $coaId        = (int) $request->query('chart_of_account_id');
+
+        if (! $costCenterId || ! $coaId) {
+            return response()->json(['has_budget' => false, 'is_expense' => false]);
+        }
+
+        $coa = ChartOfAccount::find($coaId);
+        if (! $coa || $coa->account_type !== 'expense') {
+            return response()->json(['has_budget' => false, 'is_expense' => false]);
+        }
+
+        $currentFy = FiscalYear::current();
+        if (! $currentFy) {
+            return response()->json(['has_budget' => false, 'is_expense' => true]);
+        }
+
+        $budget = Budget::where('fiscal_year_id', $currentFy->id)
+            ->where('cost_center_id', $costCenterId)
+            ->where('chart_of_account_id', $coaId)
+            ->first();
+
+        if (! $budget) {
+            return response()->json([
+                'has_budget'   => false,
+                'is_expense'   => true,
+                'account_code' => $coa->account_code,
+                'account_name' => $coa->account_name,
+                'allocated'    => 0,
+                'utilized'     => 0,
+                'remaining'    => 0,
+            ]);
+        }
+
+        $allocated = $budget->active_budget_amount;
+        $utilized  = $budget->utilized_amount;
+        $remaining = $allocated - $utilized;
+
+        return response()->json([
+            'has_budget'   => true,
+            'is_expense'   => true,
+            'account_code' => $coa->account_code,
+            'account_name' => $coa->account_name,
+            'allocated'    => round($allocated, 2),
+            'utilized'     => round($utilized, 2),
+            'remaining'    => round($remaining, 2),
+        ]);
+    }
+
+    public function storeTemplate(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name'             => ['required', 'string', 'max:191'],
+            'voucher_type'     => ['required', 'in:cash_voucher,journal_voucher'],
+            'cash_type'        => ['nullable', 'string', 'max:30'],
+            'cost_center_id'   => ['nullable', 'exists:cost_centers,id'],
+            'bank_account_id'  => ['nullable', 'exists:bank_accounts,id'],
+            'payee_payer_name' => ['nullable', 'string', 'max:191'],
+            'payee_address'    => ['nullable', 'string', 'max:255'],
+            'narration'        => ['nullable', 'string'],
+            'entries'          => ['required', 'array', 'min:1'],
+        ]);
+
+        $template = VoucherTemplate::create([
+            'name'             => $data['name'],
+            'voucher_type'     => $data['voucher_type'],
+            'cash_type'        => $data['cash_type'] ?? null,
+            'cost_center_id'   => $data['cost_center_id'] ?? null,
+            'bank_account_id'  => $data['bank_account_id'] ?? null,
+            'payee_payer_name' => $data['payee_payer_name'] ?? null,
+            'payee_address'    => $data['payee_address'] ?? null,
+            'narration'        => $data['narration'] ?? null,
+            'entries'          => $data['entries'],
+            'created_by'       => Auth::id(),
+        ]);
+
+        AuditLog::log('CREATE_VOUCHER_TEMPLATE', "ভাউচার টেমপ্লেট '{$template->name}' সংরক্ষণ করা হয়েছে।");
+
+        return response()->json([
+            'success'  => true,
+            'message'  => 'টেমপ্লেট সফলভাবে সংরক্ষণ করা হয়েছে।',
+            'template' => $template,
+        ]);
+    }
+
+    public function destroyTemplate(VoucherTemplate $template): JsonResponse
+    {
+        $name = $template->name;
+        $template->delete();
+        AuditLog::log('DELETE_VOUCHER_TEMPLATE', "ভাউচার টেমপ্লেট '{$name}' মুছে ফেলা হয়েছে।");
+
+        return response()->json(['success' => true]);
     }
 }
