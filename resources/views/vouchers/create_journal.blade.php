@@ -164,10 +164,39 @@
                 </div>
             </div>
 
-            <!-- 2. EXPLANATION SECTION -->
+            <!-- 2. EXPLANATION SECTION (2nd Screenshot Style) -->
             <div class="p-3 border-bottom border-dark border-2">
-                <div class="v-label text-center border-bottom pb-1 mb-2">EXPLANATION (Narration &amp; Adjustment Reference) <span class="text-danger">*</span></div>
-                <textarea class="form-control v-input" id="narration" name="narration" rows="2" placeholder="যেমন: জুলাই মাসের কর্মকর্তা ও কর্মচারীদের বেতন সমন্বয় জার্নাল / Adjustment reference..." required>{{ old('narration') }}</textarea>
+                <div class="text-center fw-semibold mb-1" style="font-size: 0.9rem;">
+                    EXPLANATION (Narration &amp; Adjustment Reference) <span class="text-danger">*</span>
+                </div>
+                <input type="hidden" name="narration" id="narrationHidden" value="{{ old('narration') }}">
+                <table class="table table-sm v-table mb-0" id="explanationTable">
+                    <thead>
+                        <tr style="background-color: #a6a6a6;">
+                            <th colspan="2" class="text-center text-dark fw-bold" style="width: 75%; letter-spacing: 0.18em;">IN PAYMENT OF</th>
+                            <th class="text-center fw-bold" style="width: 25%; color: #0000cc; letter-spacing: 0.12em;">AMOUNT (Taka)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for ($row = 1; $row <= 4; $row++)
+                            <tr>
+                                <td class="text-center fw-semibold" style="width: 5%;">{{ $row }}</td>
+                                <td style="width: 70%;">
+                                    <input type="text" class="form-control form-control-sm border-0 bg-transparent exp-line-input" placeholder="{{ $row === 1 ? 'Enter explanation / adjustment reference...' : '' }}" oninput="syncExplanation()">
+                                </td>
+                                <td style="width: 25%; {{ $row === 1 ? 'background-color: #fcd5b4;' : '' }}">
+                                    <input type="number" step="0.01" min="0" class="form-control form-control-sm border-0 bg-transparent text-end exp-amt-input" placeholder="-" oninput="syncExplanation()">
+                                </td>
+                            </tr>
+                        @endfor
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td colspan="2" class="text-center">Total Amount</td>
+                            <td class="text-end font-monospace pe-2" style="background-color: #fcd5b4;" id="expTotalAmount">-</td>
+                        </tr>
+                    </tfoot>
+                </table>
             </div>
 
             <!-- 3. FULL-WIDTH ACCOUNTING ENTRY TABLE (1st Screenshot Style) -->
@@ -560,7 +589,7 @@ async function saveJournalTemplate() {
         name: name.trim(),
         voucher_type: 'journal_voucher',
         cost_center_id: document.getElementById('cost_center_id').value || null,
-        narration: document.getElementById('narration').value || null,
+        narration: document.getElementById('narrationHidden').value || null,
         entries: entries,
     };
 
@@ -591,7 +620,15 @@ function loadJournalTemplate(tplId) {
     if (!tpl) return;
 
     if (tpl.cost_center_id) document.getElementById('cost_center_id').value = tpl.cost_center_id;
-    document.getElementById('narration').value = tpl.narration || '';
+    const expInputs = document.querySelectorAll('.exp-line-input');
+    expInputs.forEach(el => el.value = '');
+    if (tpl.narration && expInputs.length > 0) {
+        const parts = tpl.narration.split(' | ');
+        parts.forEach((p, idx) => {
+            if (expInputs[idx]) expInputs[idx].value = p;
+        });
+    }
+    syncExplanation();
 
     const tbody = document.getElementById('entriesBody');
     tbody.innerHTML = '';
@@ -618,9 +655,27 @@ function loadJournalTemplate(tplId) {
     calculateTotals();
 }
 
+function syncExplanation() {
+    const lines = [];
+    document.querySelectorAll('.exp-line-input').forEach(el => {
+        const v = el.value.trim();
+        if (v) lines.push(v);
+    });
+    document.getElementById('narrationHidden').value = lines.join(' | ');
+
+    let total = 0;
+    document.querySelectorAll('.exp-amt-input').forEach(el => {
+        total += parseFloat(el.value) || 0;
+    });
+    document.getElementById('expTotalAmount').textContent = total > 0
+        ? total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : '-';
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     updateJvPreview();
     calculateTotals();
+    syncExplanation();
 });
 </script>
 @endpush
