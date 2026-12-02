@@ -92,7 +92,7 @@ class VoucherController extends Controller
             : $user->bankAccounts()->with('chartOfAccount')->get();
 
         $cashAccount = ChartOfAccount::where('account_code', '101010')->first();
-        $expenseAndAssetAccounts = ChartOfAccount::leaf()->whereIn('account_type', ['expense', 'asset', 'liability', 'revenue'])->get();
+        $expenseAndAssetAccounts = ChartOfAccount::active()->orderBy('account_code')->get();
 
         $periods = $currentFy ? $currentFy->periods()->where('status', 'open')->get() : collect();
         $templates = VoucherTemplate::where('voucher_type', 'cash_voucher')->orderBy('name')->get();
