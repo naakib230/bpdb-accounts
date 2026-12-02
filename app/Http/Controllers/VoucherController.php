@@ -379,4 +379,39 @@ class VoucherController extends Controller
             'contractor' => $contractor,
         ]);
     }
+
+    public function contractorsIndex(Request $request): View
+    {
+        $query = Contractor::with('creator')->latest();
+
+        if ($request->filled('type')) {
+            $query->where('type', $request->type);
+        }
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'ilike', "%{$s}%")
+                  ->orWhere('tin_no', 'ilike', "%{$s}%")
+                  ->orWhere('bin_no', 'ilike', "%{$s}%");
+            });
+        }
+
+        $contractors = $query->paginate(25)->withQueryString();
+        return view('contractors.index', compact('contractors'));
+    }
+
+    public function destroyContractor(Contractor $contractor): RedirectResponse
+    {
+        $name = $contractor->name;
+        $contractor->delete();
+        AuditLog::log('DELETE_CONTRACTOR', "কন্ট্রাক্টর '{$name}' মুছে ফেলা হয়েছে।");
+
+        return back()->with('success', "কন্ট্রাক্টর '{$name}' সফলভাবে মুছে ফেলা হয়েছে।");
+    }
+
+    public function templatesIndex(): View
+    {
+        $templates = VoucherTemplate::with(['costCenter', 'creator'])->latest()->paginate(25);
+        return view('vouchers.templates', compact('templates'));
+    }
 }

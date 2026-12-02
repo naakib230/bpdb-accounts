@@ -120,6 +120,18 @@
 
             <!-- 6. Administration -->
             <li class="sidebar-heading">প্রশাসন ও নিরাপত্তা</li>
+            @if (auth()->user()?->isSystemAdmin())
+                <li class="sidebar-item {{ request()->routeIs('contractors.*') ? 'active' : '' }}">
+                    <a href="{{ route('contractors.index') }}">
+                        <i class="fa-solid fa-helmet-safety" style="color: #ea580c;"></i>কন্ট্রাক্টর তালিকা (Contractors)
+                    </a>
+                </li>
+                <li class="sidebar-item {{ request()->routeIs('vouchers.templates.*') ? 'active' : '' }}">
+                    <a href="{{ route('vouchers.templates.index') }}">
+                        <i class="fa-solid fa-layer-group" style="color: #2563eb;"></i>ভাউচার টেমপ্লেট (Templates)
+                    </a>
+                </li>
+            @endif
             <li class="sidebar-item {{ request()->routeIs('users.*') ? 'active' : '' }}">
                 <a href="{{ route('users.index') }}">
                     <i class="fa-solid fa-users-gear" style="color: #6366f1;"></i>ব্যবহারকারী ব্যবস্থাপনা (Users)
