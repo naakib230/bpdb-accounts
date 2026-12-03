@@ -190,11 +190,41 @@
                     $wordsAmount = $cashBankCr;
                 }
             }
+
+            $takaToWords = function (float $amount): string {
+                $ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+                    'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+                $tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+                $below1000 = function (int $n) use ($ones, $tens): string {
+                    $s = '';
+                    if ($n >= 100) { $s .= $ones[intdiv($n, 100)] . ' Hundred '; $n %= 100; }
+                    if ($n >= 20) { $s .= $tens[intdiv($n, 10)] . ($n % 10 ? ' ' . $ones[$n % 10] : ''); }
+                    elseif ($n > 0) { $s .= $ones[$n]; }
+                    return trim($s);
+                };
+                $convert = function (int $num) use ($below1000): string {
+                    if ($num === 0) return 'Zero';
+                    $parts = [];
+                    $crore = intdiv($num, 10000000); $num %= 10000000;
+                    $lakh = intdiv($num, 100000); $num %= 100000;
+                    $thousand = intdiv($num, 1000); $num %= 1000;
+                    if ($crore) $parts[] = $below1000($crore) . ' Crore';
+                    if ($lakh) $parts[] = $below1000($lakh) . ' Lakh';
+                    if ($thousand) $parts[] = $below1000($thousand) . ' Thousand';
+                    if ($num) $parts[] = $below1000($num);
+                    return trim(implode(' ', $parts));
+                };
+                $whole = (int) floor($amount);
+                $paisa = (int) round(($amount - $whole) * 100);
+                $res = $convert($whole) . ' Taka';
+                if ($paisa > 0) { $res .= ' and ' . $convert($paisa) . ' Paisa'; }
+                return $res . ' Only';
+            };
         @endphp
         <div class="p-3">
             <div class="mb-5" style="font-size: 10.5pt;">
                 <strong>Amount in words:</strong>
-                <span class="ms-1">**** {{ number_format($wordsAmount, 2) }} TAKA ONLY</span>
+                <span class="ms-1">**** {{ $takaToWords($wordsAmount) }}</span>
             </div>
 
             <div class="row text-center pt-4 mt-4">
