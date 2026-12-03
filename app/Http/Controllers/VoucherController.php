@@ -171,6 +171,18 @@ class VoucherController extends Controller
         return view('vouchers.print', compact('voucher'));
     }
 
+    public function submit(Voucher $voucher): RedirectResponse
+    {
+        if ($voucher->status !== 'draft') {
+            return back()->with('info', 'শুধুমাত্র খসড়া (Draft) ভাউচার অনুমোদনের জন্য পেশ করা যায়।');
+        }
+
+        $voucher->update(['status' => 'submitted']);
+        AuditLog::log('SUBMIT_VOUCHER', "ভাউচার {$voucher->voucher_number} অনুমোদনের জন্য পেশ করা হয়েছে।");
+
+        return back()->with('success', "ভাউচার {$voucher->voucher_number} সফলভাবে অনুমোদনের জন্য পেশ করা হয়েছে।");
+    }
+
     public function approve(Voucher $voucher): RedirectResponse
     {
         $user = Auth::user();

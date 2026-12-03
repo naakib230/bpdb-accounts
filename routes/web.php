@@ -52,6 +52,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/vouchers/journal', [VoucherController::class, 'storeJournal'])->name('vouchers.store_journal');
     Route::get('/vouchers/{voucher}', [VoucherController::class, 'show'])->name('vouchers.show');
     Route::get('/vouchers/{voucher}/print', [VoucherController::class, 'print'])->name('vouchers.print');
+    Route::post('/vouchers/{voucher}/submit', [VoucherController::class, 'submit'])->name('vouchers.submit');
     Route::post('/vouchers/{voucher}/approve', [VoucherController::class, 'approve'])->name('vouchers.approve');
     Route::post('/vouchers/{voucher}/reject', [VoucherController::class, 'reject'])->name('vouchers.reject');
     Route::delete('/vouchers/{voucher}', [VoucherController::class, 'destroy'])->name('vouchers.destroy');

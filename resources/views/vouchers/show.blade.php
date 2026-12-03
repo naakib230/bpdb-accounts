@@ -37,6 +37,13 @@
             @endif
 
             @if ($voucher->status === 'draft')
+                <form method="POST" action="{{ route('vouchers.submit', $voucher) }}" class="d-inline" onsubmit="return confirm('ভাউচারটি অনুমোদনের জন্য পেশ করতে চান?')">
+                    @csrf
+                    <button type="submit" class="btn btn-primary rounded-pill px-3 shadow-sm">
+                        <i class="fa-solid fa-paper-plane me-1"></i>অনুমোদনের জন্য পেশ করুন
+                    </button>
+                </form>
+
                 <form method="POST" action="{{ route('vouchers.destroy', $voucher) }}" class="d-inline" onsubmit="return confirm('খসড়া ভাউচারটি মুছে ফেলতে চান?')">
                     @csrf
                     @method('DELETE')
