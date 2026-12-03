@@ -229,10 +229,55 @@
             </table>
         </div>
 
+        @php
+            $wordsAmount = (float) $voucher->total_debit;
+            if ($voucher->isCashVoucher()) {
+                $cashBankCr = 0.0;
+                foreach ($voucher->entries as $e) {
+                    $cNum = (int) ($e->gla_code ?: $e->chartOfAccount?->account_code);
+                    if ($cNum >= 130 && $cNum <= 140 && $cNum !== 131 && (float) $e->credit_amount > 0) {
+                        $cashBankCr += (float) $e->credit_amount;
+                    }
+                }
+                if ($cashBankCr > 0) {
+                    $wordsAmount = $cashBankCr;
+                }
+            }
+            $takaToWords = function (float $amount): string {
+                $ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+                    'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+                $tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+                $below1000 = function (int $n) use ($ones, $tens): string {
+                    $s = '';
+                    if ($n >= 100) { $s .= $ones[intdiv($n, 100)] . ' Hundred '; $n %= 100; }
+                    if ($n >= 20) { $s .= $tens[intdiv($n, 10)] . ($n % 10 ? ' ' . $ones[$n % 10] : ''); }
+                    elseif ($n > 0) { $s .= $ones[$n]; }
+                    return trim($s);
+                };
+                $convert = function (int $num) use ($below1000): string {
+                    if ($num === 0) return 'Zero';
+                    $parts = [];
+                    $crore = intdiv($num, 10000000); $num %= 10000000;
+                    $lakh = intdiv($num, 100000); $num %= 100000;
+                    $thousand = intdiv($num, 1000); $num %= 1000;
+                    if ($crore) $parts[] = $below1000($crore) . ' Crore';
+                    if ($lakh) $parts[] = $below1000($lakh) . ' Lakh';
+                    if ($thousand) $parts[] = $below1000($thousand) . ' Thousand';
+                    if ($num) $parts[] = $below1000($num);
+                    return trim(implode(' ', $parts));
+                };
+                $whole = (int) floor($amount);
+                $paisa = (int) round(($amount - $whole) * 100);
+                $res = $convert($whole) . ' Taka';
+                if ($paisa > 0) { $res .= ' and ' . $convert($paisa) . ' Paisa'; }
+                return $res . ' Only';
+            };
+            $formattedWords = $takaToWords($wordsAmount);
+        @endphp
         <div class="p-3">
             <div class="mb-5" style="font-size: 0.95rem;">
                 <strong>Amount in words:</strong>
-                <span class="ms-1">**** {{ $voucher->amount_in_words ?: (number_format($voucher->total_debit, 2) . ' Taka Only') }}</span>
+                <span class="ms-1">**** {{ $formattedWords }}</span>
             </div>
             <div class="row text-center pt-4 mt-3">
                 <div class="col-4">
@@ -433,7 +478,7 @@
             <!-- 4. AMOUNT IN WORDS & SIGNATORIES -->
             <div class="p-3 border-top border-dark">
                 <div class="mb-4 fw-bold" style="font-size: 0.92rem;">
-                    Amount in words: <span id="amountWordsLine" class="fw-normal ms-1">**** {{ $voucher->amount_in_words ?: (number_format($voucher->total_debit, 2) . ' TAKA ONLY') }}</span>
+                    Amount in words: <span id="amountWordsLine" class="fw-normal ms-1">**** {{ $formattedWords }}</span>
                 </div>
 
                 <div class="row text-center pt-4 mt-3 g-3">
