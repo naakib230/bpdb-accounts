@@ -108,26 +108,16 @@
         </div>
 
         @if ($voucher->isCashVoucher())
-            <!-- CASH VOUCHER: NAME & ADDRESS + AMOUNT IN WORDS -->
-            <div class="p-2 border-bottom border-dark">
-                <div class="mb-1 border-bottom border-dark pb-1">
+            <!-- CASH VOUCHER: NAME & ADDRESS -->
+            @if ($voucher->payee_payer_name || $voucher->payee_address)
+                <div class="p-2 border-bottom border-dark">
                     <span class="v-label">NAME &amp; ADDRESS :</span>
                     <span class="ms-2 fw-bold">{{ $voucher->payee_payer_name ?: '-' }}</span>
                     @if ($voucher->payee_address)
                         <span class="ms-2">— {{ $voucher->payee_address }}</span>
                     @endif
                 </div>
-                <div class="row g-0 align-items-center">
-                    <div class="col-9">
-                        <span class="v-label">AMOUNT (IN WORDS) :</span>
-                        <span class="ms-2 fst-italic fw-bold">{{ $voucher->amount_in_words ?: ('Taka ' . number_format($voucher->total_debit, 2) . ' Only') }}</span>
-                    </div>
-                    <div class="col-3 text-end border-start border-dark ps-2">
-                        <span class="v-label">TK.</span>
-                        <span class="fw-bold fs-6 ms-1">{{ number_format($voucher->total_debit, 2) }}</span>
-                    </div>
-                </div>
-            </div>
+            @endif
 
             <!-- IN PAYMENT OF | AMOUNT -->
             <div class="row g-0 border-bottom border-dark border-2">
