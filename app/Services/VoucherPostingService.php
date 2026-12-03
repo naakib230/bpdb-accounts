@@ -117,7 +117,7 @@ class VoucherPostingService
                 'total_credit'     => $totalAmount,
                 'amount_in_words'  => $data['amount_in_words'] ?? null,
                 'status'           => $status,
-                'narration'        => $data['narration'],
+                'narration'        => $data['narration'] ?? '',
                 'attachment_path'  => $data['attachment_path'] ?? null,
                 'prepared_by_id'   => $userId,
             ]);
@@ -223,7 +223,7 @@ class VoucherPostingService
                 'total_debit'     => $totalDebit,
                 'total_credit'    => $totalCredit,
                 'status'          => $status,
-                'narration'       => $data['narration'],
+                'narration'       => $data['narration'] ?? '',
                 'attachment_path' => $data['attachment_path'] ?? null,
                 'prepared_by_id'  => $userId,
             ]);

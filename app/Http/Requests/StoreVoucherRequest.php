@@ -18,7 +18,7 @@ class StoreVoucherRequest extends FormRequest
             return [
                 'date'                          => ['required', 'date'],
                 'cost_center_id'                => ['required', 'exists:cost_centers,id'],
-                'narration'                     => ['required', 'string'],
+                'narration'                     => ['required_if:submit_action,submit_for_approval', 'nullable', 'string'],
                 'submit_action'                 => ['required', 'in:save_draft,submit_for_approval'],
                 'attachment'                    => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
                 'entries'                       => ['required', 'array', 'min:2'],
@@ -51,7 +51,7 @@ class StoreVoucherRequest extends FormRequest
             'sa2_code'                      => ['nullable', 'string', 'max:30'],
             'ledger_folio'                  => ['nullable', 'string', 'max:30'],
             'amount'                        => ['required', 'numeric', 'min:0.01'],
-            'narration'                     => ['required', 'string'],
+            'narration'                     => ['required_if:submit_action,submit_for_approval', 'nullable', 'string'],
             'submit_action'                 => ['required', 'in:save_draft,submit_for_approval'],
             'attachment'                    => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'entries'                       => ['nullable', 'array'],
