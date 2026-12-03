@@ -10,6 +10,10 @@ class ChartOfAccountsSeeder extends Seeder
 {
     public function run(): void
     {
+        if (ChartOfAccount::count() > 0) {
+            return;
+        }
+
         // ১. পূর্বের সকল চার্ট অব অ্যাকাউন্টস ও সংশ্লিষ্ট রেফারেন্স মুছে ফেলা
         DB::table('bank_reconciliation_items')->delete();
         DB::table('bank_reconciliations')->delete();
