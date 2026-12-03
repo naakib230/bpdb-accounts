@@ -162,7 +162,70 @@ class VoucherController extends Controller
     public function show(Voucher $voucher): View
     {
         $voucher->load(['entries.chartOfAccount', 'costCenter', 'bankAccount', 'preparedBy', 'checkedBy', 'approvedBy', 'postedGlBy', 'postedSlBy', 'fiscalYear']);
-        return view('vouchers.show', compact('voucher'));
+
+        $costCenters        = CostCenter::active()->get();
+        $accounts           = ChartOfAccount::active()->orderBy('account_code')->get();
+        $bankAccounts       = BankAccount::active()->with('chartOfAccount')->get();
+        $employees          = User::where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_bn', 'erp_no', 'designation']);
+        $generalContractors = Contractor::where('type', 'general')->orderBy('name')->get();
+        $fuelContractors    = Contractor::where('type', 'fuel')->orderBy('name')->get();
+
+        return view('vouchers.show', compact(
+            'voucher',
+            'costCenters',
+            'accounts',
+            'bankAccounts',
+            'employees',
+            'generalContractors',
+            'fuelContractors'
+        ));
+    }
+
+    public function update(Request $request, Voucher $voucher): RedirectResponse
+    {
+        if ($voucher->isPosted()) {
+            return back()->with('error', 'অনুমোদিত ও পোস্টকৃত ভাউচার পরিবর্তন করা যাবে না।');
+        }
+
+        $data = $request->validate([
+            'date'                          => ['required', 'date'],
+            'cost_center_id'                => ['required', 'exists:cost_centers,id'],
+            'cheque_number'                 => ['nullable', 'string', 'max:50'],
+            'cheque_date'                   => ['nullable', 'date'],
+            'narration'                     => ['nullable', 'string'],
+            'entries'                       => ['required', 'array', 'min:2'],
+            'entries.*.chart_of_account_id' => ['nullable', 'exists:chart_of_accounts,id'],
+            'entries.*.gla_code'            => ['nullable', 'string', 'max:30'],
+            'entries.*.debit_amount'        => ['nullable', 'numeric', 'min:0'],
+            'entries.*.credit_amount'       => ['nullable', 'numeric', 'min:0'],
+            'entries.*.other_office_name'   => ['nullable', 'string', 'max:191'],
+        ]);
+
+        $validation   = $this->voucherPostingService->validateBalance($data['entries'], (int) $data['cost_center_id']);
+        $totalDebit   = $validation['totalDebit'];
+        $totalCredit  = $validation['totalCredit'];
+        $cleanEntries = $validation['cleanEntries'];
+
+        DB::transaction(function () use ($voucher, $data, $totalDebit, $totalCredit, $cleanEntries) {
+            $voucher->update([
+                'date'           => $data['date'],
+                'cost_center_id' => $data['cost_center_id'],
+                'cheque_number'  => $data['cheque_number'] ?? null,
+                'cheque_date'    => $data['cheque_date'] ?? null,
+                'narration'      => $data['narration'] ?? '',
+                'total_debit'    => $totalDebit,
+                'total_credit'   => $totalCredit,
+            ]);
+
+            $voucher->entries()->delete();
+            foreach ($cleanEntries as $e) {
+                $voucher->entries()->create($e);
+            }
+
+            AuditLog::log('UPDATE_VOUCHER', "ভাউচার {$voucher->voucher_number} সংশোধন ও সংরক্ষণ করা হয়েছে।");
+        });
+
+        return back()->with('success', "ভাউচার {$voucher->voucher_number} সফলভাবে সংশোধন ও সংরক্ষণ করা হয়েছে।");
     }
 
     public function print(Voucher $voucher): View

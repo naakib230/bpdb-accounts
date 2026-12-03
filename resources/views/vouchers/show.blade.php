@@ -1,45 +1,95 @@
 @extends('layouts.app')
 
-@section('title', 'ভাউচার বিবরণ - ' . $voucher->voucher_number . ' | বিউবো অ্যাকাউন্টস')
+@section('title', $voucher->voucher_number . ' | বিউবো অ্যাকাউন্টস')
+
+@push('styles')
+<style>
+    .bpdb-voucher-sheet {
+        background: #ffffff;
+        border: 2px solid #1e293b;
+        border-radius: 6px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        color: #0f172a;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .bpdb-voucher-sheet .v-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #334155;
+    }
+    .bpdb-voucher-sheet .v-input,
+    .bpdb-voucher-sheet .v-select {
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        font-size: 0.875rem;
+        padding: 0.35rem 0.6rem;
+        background-color: #f8fafc;
+    }
+    .v-title-box {
+        border: 2px solid #1e293b;
+        background: #f1f5f9;
+        padding: 0.4rem 0.75rem;
+        text-align: center;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        font-size: 1.1rem;
+    }
+    .v-table th, .v-table td {
+        border: 1px solid #334155 !important;
+        vertical-align: middle;
+        padding: 0.35rem 0.4rem;
+    }
+    .v-table thead th {
+        background-color: #f1f5f9;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        text-align: center;
+        color: #1e293b;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    input[type=number] {
+        -moz-appearance: textfield;
+    }
+</style>
+@endpush
 
 @section('content')
+@php
+    $isEditable = ! $voucher->isPosted();
+    $canApprove = auth()->user()->isSystemAdmin() || auth()->user()->isDirectorAccounts() || auth()->user()->hasRole('accounts_officer');
+@endphp
+
 <div class="container-fluid px-0">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+    <!-- Top Action Bar -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <div>
             <a href="{{ route('vouchers.index') }}" class="text-decoration-none text-secondary small">
-                <i class="fa-solid fa-arrow-left me-1"></i>ভাউচার তালিকায় ফিরে যান
+                <i class="fa-solid fa-arrow-left me-1"></i>ভাউচার তালিকায় ফিরে যান (Back to Vouchers)
             </a>
-            <h4 class="fw-bold text-dark mt-2 mb-1">
+            <h5 class="fw-bold text-dark mt-1 mb-0">
                 {{ $voucher->voucher_number }}
-                <span class="badge {{ $voucher->status === 'posted' ? 'bg-success' : ($voucher->status === 'submitted' ? 'bg-warning text-dark' : 'bg-secondary') }} fs-6 ms-2">
+                <span class="badge {{ $voucher->status === 'posted' ? 'bg-success' : ($voucher->status === 'submitted' ? 'bg-warning text-dark' : ($voucher->status === 'rejected' ? 'bg-danger' : 'bg-secondary')) }} fs-6 ms-2">
                     {{ $voucher->bangla_status }}
                 </span>
-            </h4>
-            <p class="text-muted small mb-0">{{ $voucher->bangla_voucher_type }} • কস্ট সেন্টার: {{ $voucher->costCenter?->name_bn }}</p>
+            </h5>
         </div>
 
-        <div class="d-flex gap-2 mt-3 mt-md-0">
-            <a href="{{ route('vouchers.print', $voucher) }}" target="_blank" class="btn btn-outline-dark rounded-pill px-3 shadow-sm">
-                <i class="fa-solid fa-print me-1"></i>প্রিন্ট ভাউচার
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('vouchers.print', $voucher) }}" target="_blank" class="btn btn-dark btn-sm rounded-pill px-3 shadow-sm">
+                <i class="fa-solid fa-print me-1"></i>Print / PDF
             </a>
-
-            @if ($voucher->status === 'submitted' && (auth()->user()->isSystemAdmin() || auth()->user()->isDirectorAccounts() || auth()->user()->hasRole('accounts_officer')))
-                <form method="POST" action="{{ route('vouchers.approve', $voucher) }}" class="d-inline" onsubmit="return confirm('আপনি কি নিশ্চিত যে ভাউচারটি অনুমোদন ও পোস্ট করবেন?')">
-                    @csrf
-                    <button type="submit" class="btn btn-success rounded-pill px-3 shadow-sm">
-                        <i class="fa-solid fa-check me-1"></i>অনুমোদন ও পোস্টিং
-                    </button>
-                </form>
-
-                <button type="button" class="btn btn-danger rounded-pill px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#rejectModal">
-                    <i class="fa-solid fa-xmark me-1"></i>প্রত্যাখ্যান
-                </button>
-            @endif
 
             @if ($voucher->status === 'draft')
                 <form method="POST" action="{{ route('vouchers.submit', $voucher) }}" class="d-inline" onsubmit="return confirm('ভাউচারটি অনুমোদনের জন্য পেশ করতে চান?')">
                     @csrf
-                    <button type="submit" class="btn btn-primary rounded-pill px-3 shadow-sm">
+                    <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm">
                         <i class="fa-solid fa-paper-plane me-1"></i>অনুমোদনের জন্য পেশ করুন
                     </button>
                 </form>
@@ -47,137 +97,312 @@
                 <form method="POST" action="{{ route('vouchers.destroy', $voucher) }}" class="d-inline" onsubmit="return confirm('খসড়া ভাউচারটি মুছে ফেলতে চান?')">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn btn-outline-danger rounded-pill px-3">
+                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
                         <i class="fa-solid fa-trash-can me-1"></i>মুছে ফেলুন
                     </button>
                 </form>
             @endif
+
+            @if ($voucher->status === 'submitted' && $canApprove)
+                <form method="POST" action="{{ route('vouchers.approve', $voucher) }}" class="d-inline" onsubmit="return confirm('আপনি কি নিশ্চিত যে ভাউচারটি অনুমোদন ও পোস্ট করবেন?')">
+                    @csrf
+                    <button type="submit" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm">
+                        <i class="fa-solid fa-check me-1"></i>অনুমোদন ও পোস্টিং
+                    </button>
+                </form>
+
+                <button type="button" class="btn btn-danger btn-sm rounded-pill px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                    <i class="fa-solid fa-xmark me-1"></i>প্রত্যাখ্যান
+                </button>
+            @endif
         </div>
     </div>
 
-    <!-- Voucher Details Card -->
-    <div class="card border-0 shadow-sm rounded-4 bg-white mb-4 p-4">
-        <div class="row g-3">
-            <div class="col-6 col-md-3">
-                <small class="text-muted d-block">ভাউচারের তারিখ:</small>
-                <strong class="text-dark">{{ $voucher->date->format('d/m/Y') }}</strong>
-            </div>
-            <div class="col-6 col-md-3">
-                <small class="text-muted d-block">অর্থবছর:</small>
-                <strong class="text-dark">{{ $voucher->fiscalYear?->name }}</strong>
-            </div>
-            <div class="col-6 col-md-3">
-                <small class="text-muted d-block">প্রস্তুতকারী কর্মকর্তা:</small>
-                <strong class="text-dark">{{ $voucher->preparedBy?->name_bn ?: $voucher->preparedBy?->name }}</strong>
-            </div>
-            <div class="col-6 col-md-3">
-                <small class="text-muted d-block">অনুমোদনকারী:</small>
-                <strong class="text-dark">{{ $voucher->approvedBy?->name_bn ?: ($voucher->approvedBy?->name ?: 'অপেক্ষমাণ') }}</strong>
-            </div>
+    @if ($voucher->rejection_reason)
+        <div class="alert alert-danger rounded-3 shadow-sm mb-3 py-2">
+            <strong>প্রত্যাখ্যানের কারণ:</strong> {{ $voucher->rejection_reason }}
+        </div>
+    @endif
 
-            @if ($voucher->bankAccount)
-                <div class="col-6 col-md-4">
-                    <small class="text-muted d-block">ব্যাংক হিসাব:</small>
-                    <strong class="text-dark">{{ $voucher->bankAccount->bank_name }} ({{ $voucher->bankAccount->account_number }})</strong>
-                </div>
-                <div class="col-6 col-md-4">
-                    <small class="text-muted d-block">চেক নম্বর ও তারিখ:</small>
-                    <strong class="text-dark">{{ $voucher->cheque_number ?: '-' }} ({{ $voucher->cheque_date ? $voucher->cheque_date->format('d/m/Y') : '-' }})</strong>
-                </div>
-            @endif
+    @if ($errors->any())
+        <div class="alert alert-danger rounded-3 shadow-sm mb-3">
+            <ul class="mb-0 small">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-            @if ($voucher->payee_payer_name)
-                <div class="col-6 col-md-4">
-                    <small class="text-muted d-block">প্রাপক / প্রদানকারী:</small>
-                    <strong class="text-dark">{{ $voucher->payee_payer_name }}</strong>
-                </div>
-            @endif
+    <form method="POST" action="{{ route('vouchers.update', $voucher) }}" id="voucherEditForm">
+        @csrf
+        @method('PUT')
 
-            <div class="col-12 mt-3 pt-3 border-top">
-                <small class="text-muted d-block">সার্বিক বিবরণ (Narration):</small>
-                <p class="text-dark mb-0 fw-medium">{{ $voucher->narration }}</p>
-            </div>
+        <div class="bpdb-voucher-sheet">
+            <!-- 1. HEADER SECTION -->
+            <div class="row g-0 border-bottom border-dark border-2">
+                <div class="col-12 col-lg-7 p-3 border-end border-dark">
+                    <h4 class="fw-bold mb-1" style="letter-spacing: 0.03em;">POWER DEVELOPMENT BOARD</h4>
+                    <div class="text-muted small mb-2">বাংলাদেশ বিদ্যুৎ উন্নয়ন বোর্ড (বিউবো)</div>
 
-            @if ($voucher->rejection_reason)
-                <div class="col-12 mt-2">
-                    <div class="alert alert-danger mb-0 py-2">
-                        <strong>প্রত্যাখ্যানের কারণ:</strong> {{ $voucher->rejection_reason }}
+                    <div class="row g-2 align-items-center mt-1">
+                        <div class="col-auto">
+                            <label for="cost_center_id" class="v-label mb-0">OFFICE (Cost Center) <span class="text-danger">*</span> :</label>
+                        </div>
+                        <div class="col">
+                            <select class="form-select v-select" id="cost_center_id" name="cost_center_id" {{ $isEditable ? 'required' : 'disabled' }}>
+                                @foreach ($costCenters as $cc)
+                                    <option value="{{ $cc->id }}" @selected($voucher->cost_center_id == $cc->id)>
+                                        {{ $cc->code }} - {{ $cc->name }} ({{ $cc->name_bn }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
                 </div>
-            @endif
-        </div>
-    </div>
 
-    <!-- Entries Table Card -->
-    <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden mb-4">
-        <div class="card-header bg-white border-bottom p-3">
-            <h6 class="fw-bold mb-0 text-dark">
-                <i class="fa-solid fa-list-ol me-2 text-primary"></i>ভাউচার এন্ট্রি তালিকা (Double Entry Items)
-            </h6>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 table-custom">
-                <thead>
-                    <tr>
-                        <th style="width: 5%;">#</th>
-                        <th style="width: 15%;">হিসাব কোড</th>
-                        <th style="width: 35%;">হিসাব খাত (Account Head)</th>
-                        <th style="width: 25%;">লাইন বিবরণ</th>
-                        <th style="width: 10%; text-align: right;">ডেবিট (টাকা)</th>
-                        <th style="width: 10%; text-align: right;">ক্রেডিট (টাকা)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($voucher->entries as $idx => $entry)
+                <div class="col-12 col-lg-5 p-3 bg-light bg-opacity-50">
+                    <div class="v-title-box mb-2">{{ $voucher->isCashVoucher() ? 'CASH VOUCHER' : 'JOURNAL VOUCHER' }}</div>
+                    <div class="row g-2 align-items-center mb-1">
+                        <div class="col-4"><label for="date" class="v-label mb-0">DATE <span class="text-danger">*</span> :</label></div>
+                        <div class="col-8">
+                            <input type="date" class="form-control v-input" id="date" name="date" value="{{ $voucher->date->format('Y-m-d') }}" {{ $isEditable ? 'required' : 'readonly' }}>
+                        </div>
+                    </div>
+                    <div class="row g-2 align-items-center mb-1">
+                        <div class="col-4"><span class="v-label">{{ $voucher->isCashVoucher() ? 'CV. NO :' : 'JA NO :' }}</span></div>
+                        <div class="col-8">
+                            <input type="text" class="form-control v-input fw-bold text-primary" value="{{ $voucher->voucher_number }}" readonly>
+                        </div>
+                    </div>
+                    @if ($voucher->isCashVoucher())
+                        <div class="row g-2 align-items-center">
+                            <div class="col-4"><label for="cheque_number" class="v-label mb-0">CHEQUE NO. :</label></div>
+                            <div class="col-4">
+                                <input type="text" class="form-control v-input" id="cheque_number" name="cheque_number" value="{{ $voucher->cheque_number }}" placeholder="CHQ-..." {{ $isEditable ? '' : 'readonly' }}>
+                            </div>
+                            <div class="col-4">
+                                <input type="date" class="form-control v-input" id="cheque_date" name="cheque_date" value="{{ $voucher->cheque_date?->format('Y-m-d') }}" {{ $isEditable ? '' : 'readonly' }}>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <!-- 2. IN PAYMENT OF / EXPLANATION -->
+            <div class="p-3 border-bottom border-dark border-2">
+                <div class="text-center fw-semibold mb-1" style="font-size: 0.9rem;">
+                    {{ $voucher->isCashVoucher() ? 'IN PAYMENT OF (Narration / Particulars)' : 'EXPLANATION (Narration & Adjustment Reference)' }}
+                </div>
+                <input type="text" class="form-control v-input" name="narration" value="{{ $voucher->narration }}" {{ $isEditable ? '' : 'readonly' }}>
+            </div>
+
+            <!-- 3. ACCOUNTING ENTRY TABLE -->
+            <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-light border-bottom border-dark">
+                <span class="v-label mb-0">ACCOUNTING ENTRY</span>
+                @if ($isEditable)
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-3" onclick="addEditRow()">
+                        <i class="fa-solid fa-plus me-1"></i>Add Line
+                    </button>
+                @endif
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm v-table mb-0">
+                    <thead style="background-color: #d9d9d9;">
                         <tr>
-                            <td>{{ $idx + 1 }}</td>
-                            <td class="fw-bold">{{ $entry->chartOfAccount?->account_code }}</td>
-                            <td>
-                                <div>{{ $entry->chartOfAccount?->account_name_bn }}</div>
-                                <small class="text-muted">{{ $entry->chartOfAccount?->account_name }}</small>
-                            </td>
-                            <td class="small">{{ $entry->line_narration ?: '-' }}</td>
-                            <td class="text-end fw-semibold">
-                                {{ $entry->debit_amount > 0 ? '৳ ' . number_format($entry->debit_amount, 2) : '-' }}
-                            </td>
-                            <td class="text-end fw-semibold">
-                                {{ $entry->credit_amount > 0 ? '৳ ' . number_format($entry->credit_amount, 2) : '-' }}
-                            </td>
+                            <th style="width: 12%;">G/L A/C No</th>
+                            <th style="width: 36%;">G/L A/C Name <span class="text-danger">*</span></th>
+                            <th style="width: 15%;">Debit Amount</th>
+                            <th style="width: 15%;">Credit Amount</th>
+                            <th style="width: 18%;">Particulars</th>
+                            @if ($isEditable) <th style="width: 4%;"></th> @endif
                         </tr>
-                    @endforeach
-                </tbody>
-                <tfoot class="table-light border-top border-2">
-                    <tr>
-                        <th colspan="4" class="text-end fw-bold">সর্বমোট:</th>
-                        <th class="text-end fw-bold text-success fs-6">৳ {{ number_format($voucher->total_debit, 2) }}</th>
-                        <th class="text-end fw-bold text-primary fs-6">৳ {{ number_format($voucher->total_credit, 2) }}</th>
-                    </tr>
-                </tfoot>
-            </table>
+                    </thead>
+                    <tbody id="editEntriesBody">
+                        @foreach ($voucher->entries as $idx => $entry)
+                            <tr class="edit-entry-row">
+                                <td>
+                                    <input type="text" list="glCodesList" class="form-control form-control-sm font-monospace fw-bold coa-code-input" value="{{ $entry->gla_code ?: $entry->chartOfAccount?->account_code }}" autocomplete="off" oninput="onCoaCodeInput(this)" onchange="onCoaCodeInput(this)" {{ $isEditable ? 'required' : 'readonly' }}>
+                                    <input type="hidden" name="entries[{{ $idx }}][chart_of_account_id]" class="coa-id-input" value="{{ $entry->chart_of_account_id }}">
+                                    <input type="hidden" name="entries[{{ $idx }}][gla_code]" class="gla-input" value="{{ $entry->gla_code ?: $entry->chartOfAccount?->account_code }}">
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm bg-light gl-name-input fw-semibold" value="{{ $entry->chartOfAccount?->account_code }}-{{ $entry->chartOfAccount?->account_name }}" readonly>
+                                </td>
+                                <td>
+                                    <input type="number" step="0.01" min="0" name="entries[{{ $idx }}][debit_amount]" class="form-control form-control-sm text-end debit-input" value="{{ $entry->debit_amount > 0 ? $entry->debit_amount : '' }}" placeholder="0.00" oninput="recalcEditTotals(this, 'debit')" {{ $isEditable ? '' : 'readonly' }}>
+                                </td>
+                                <td>
+                                    <input type="number" step="0.01" min="0" name="entries[{{ $idx }}][credit_amount]" class="form-control form-control-sm text-end credit-input" value="{{ $entry->credit_amount > 0 ? $entry->credit_amount : '' }}" placeholder="0.00" oninput="recalcEditTotals(this, 'credit')" {{ $isEditable ? '' : 'readonly' }}>
+                                </td>
+                                <td>
+                                    <input type="text" name="entries[{{ $idx }}][other_office_name]" class="form-control form-control-sm particulars-input" value="{{ $entry->other_office_name }}" placeholder="Particulars (optional)" {{ $isEditable ? '' : 'readonly' }}>
+                                </td>
+                                @if ($isEditable)
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeEditRow(this)" title="Remove">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </td>
+                                @endif
+                            </tr>
+                        @endforeach
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold bg-light">
+                            <td colspan="2" class="text-end pe-3">
+                                <span id="balanceStatusBadge" class="badge bg-success me-2">Balanced</span>
+                                Total
+                            </td>
+                            <td class="text-end font-monospace" id="totalDebitDisplay">{{ number_format($voucher->total_debit, 2) }}</td>
+                            <td class="text-end font-monospace" id="totalCreditDisplay">{{ number_format($voucher->total_credit, 2) }}</td>
+                            <td colspan="{{ $isEditable ? 2 : 1 }}"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- 4. AMOUNT IN WORDS & SIGNATORIES -->
+            <div class="p-3 border-top border-dark">
+                <div class="mb-4 fw-bold" style="font-size: 0.92rem;">
+                    Amount in words: <span id="amountWordsLine" class="fw-normal ms-1">**** {{ $voucher->amount_in_words ?: (number_format($voucher->total_debit, 2) . ' TAKA ONLY') }}</span>
+                </div>
+
+                <div class="row text-center pt-4 mt-3 g-3">
+                    <div class="col-4">
+                        <div class="mx-auto border-top border-dark pt-1" style="max-width: 220px;">
+                            <div class="fw-semibold small">Prepared By</div>
+                            <div class="text-uppercase small fw-bold mt-1">{{ $voucher->preparedBy?->name ?: '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mx-auto border-top border-dark pt-1" style="max-width: 220px;">
+                            <div class="fw-semibold small">Checked By</div>
+                            <div class="text-uppercase small fw-bold mt-1">{{ $voucher->checkedBy?->name ?: 'Pending' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mx-auto border-top border-dark pt-1" style="max-width: 220px;">
+                            <div class="fw-semibold small">Approved By</div>
+                            <div class="text-uppercase small fw-bold mt-1">{{ $voucher->approvedBy?->name ?: 'Pending' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
+
+        @if ($isEditable)
+            <div class="d-flex justify-content-end mt-3 mb-4">
+                <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm fw-semibold">
+                    <i class="fa-regular fa-floppy-disk me-2"></i>পরিবর্তন সংরক্ষণ করুন (Save Changes)
+                </button>
+            </div>
+        @endif
+    </form>
+
+    <datalist id="glCodesList">
+        @foreach ($accounts as $acc)
+            <option value="{{ $acc->account_code }}">{{ $acc->account_name }}</option>
+        @endforeach
+    </datalist>
 </div>
 
 <!-- Reject Modal -->
 <div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <form method="POST" action="{{ route('vouchers.reject', $voucher) }}" class="modal-content">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" action="{{ route('vouchers.reject', $voucher) }}" class="modal-content border-0 shadow">
             @csrf
-            <div class="modal-header">
-                <h5 class="modal-title text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>ভাউচার প্রত্যাখ্যান</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header bg-danger text-white py-2">
+                <h6 class="modal-title fw-bold">ভাউচার প্রত্যাখ্যান করুন</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label small fw-semibold">প্রত্যাখ্যানের সুনির্দিষ্ট কারণ উল্লেখ করুন:</label>
-                    <textarea name="rejection_reason" class="form-control" rows="3" required placeholder="ভাউচারে ভুল তথ্য বা বিল ত্রুটি থাকলে লিখুন..."></textarea>
-                </div>
+                <label class="form-label small fw-semibold">প্রত্যাখ্যানের কারণ <span class="text-danger">*</span></label>
+                <textarea name="rejection_reason" class="form-control form-control-sm" rows="3" required placeholder="কারণ উল্লেখ করুন..."></textarea>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">বাতিল</button>
-                <button type="submit" class="btn btn-danger rounded-pill">প্রত্যাখ্যান নিশ্চিত করুন</button>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">বাতিল</button>
+                <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3">প্রত্যাখ্যান নিশ্চিত করুন</button>
             </div>
         </form>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+let editRowIdx = {{ $voucher->entries->count() }};
+const coaByCode = {
+    @foreach ($accounts as $acc)
+        @json(strtoupper(trim($acc->account_code))): { id: {{ $acc->id }}, code: @json($acc->account_code), name: @json($acc->account_code . '-' . $acc->account_name) },
+    @endforeach
+};
+
+function onCoaCodeInput(inputEl) {
+    const val = inputEl.value.trim();
+    const row = inputEl.closest('tr');
+    const acc = coaByCode[val.toUpperCase()];
+    row.querySelector('.coa-id-input').value = acc ? acc.id : '';
+    row.querySelector('.gla-input').value = acc ? acc.code : val;
+    const nameInput = row.querySelector('.gl-name-input');
+    if (nameInput) nameInput.value = acc ? acc.name : '';
+}
+
+function addEditRow() {
+    const tbody = document.getElementById('editEntriesBody');
+    const tr = document.createElement('tr');
+    tr.className = 'edit-entry-row';
+    tr.innerHTML = `
+        <td>
+            <input type="text" list="glCodesList" class="form-control form-control-sm font-monospace fw-bold coa-code-input" placeholder="Type Code..." autocomplete="off" oninput="onCoaCodeInput(this)" onchange="onCoaCodeInput(this)" required>
+            <input type="hidden" name="entries[${editRowIdx}][chart_of_account_id]" class="coa-id-input" value="">
+            <input type="hidden" name="entries[${editRowIdx}][gla_code]" class="gla-input" value="">
+        </td>
+        <td><input type="text" class="form-control form-control-sm bg-light gl-name-input fw-semibold" placeholder="Auto-filled G/L A/C Name" readonly></td>
+        <td><input type="number" step="0.01" min="0" name="entries[${editRowIdx}][debit_amount]" class="form-control form-control-sm text-end debit-input" placeholder="0.00" oninput="recalcEditTotals(this, 'debit')"></td>
+        <td><input type="number" step="0.01" min="0" name="entries[${editRowIdx}][credit_amount]" class="form-control form-control-sm text-end credit-input" placeholder="0.00" oninput="recalcEditTotals(this, 'credit')"></td>
+        <td><input type="text" name="entries[${editRowIdx}][other_office_name]" class="form-control form-control-sm particulars-input" placeholder="Particulars (optional)"></td>
+        <td class="text-center">
+            <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeEditRow(this)" title="Remove"><i class="fa-solid fa-trash-can"></i></button>
+        </td>
+    `;
+    tbody.appendChild(tr);
+    editRowIdx++;
+}
+
+function removeEditRow(btn) {
+    const rows = document.querySelectorAll('.edit-entry-row');
+    if (rows.length > 2) {
+        btn.closest('tr').remove();
+        recalcEditTotals();
+    }
+}
+
+function recalcEditTotals(inputEl = null, type = null) {
+    if (inputEl && type) {
+        const row = inputEl.closest('tr');
+        const val = parseFloat(inputEl.value) || 0;
+        if (val > 0) {
+            if (type === 'debit') row.querySelector('.credit-input').value = '';
+            else row.querySelector('.debit-input').value = '';
+        }
+    }
+    let dr = 0, cr = 0;
+    document.querySelectorAll('.debit-input').forEach(e => dr += parseFloat(e.value) || 0);
+    document.querySelectorAll('.credit-input').forEach(e => cr += parseFloat(e.value) || 0);
+    document.getElementById('totalDebitDisplay').textContent = dr.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('totalCreditDisplay').textContent = cr.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const diff = Math.abs(dr - cr);
+    const badge = document.getElementById('balanceStatusBadge');
+    if (dr > 0 && diff < 0.01) {
+        badge.className = 'badge bg-success me-2';
+        badge.textContent = 'Balanced';
+    } else {
+        badge.className = 'badge bg-danger me-2';
+        badge.textContent = 'Out of Balance (Diff: ৳ ' + diff.toFixed(2) + ')';
+    }
+}
+</script>
+@endpush
