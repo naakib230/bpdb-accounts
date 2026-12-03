@@ -566,14 +566,17 @@ function updatePreview() {
         totalCredit += cr;
     });
 
-    // Update line-by-line Cash/Bank Codes (130-140 excl. 131) in header
+    // Update line-by-line Cash/Bank Codes (130-140 excl. 131) in header & sum their Credit amounts
     const cashLines = [];
+    let cashBankCreditTotal = 0;
     document.querySelectorAll('.cash-entry-row').forEach((row) => {
         const code = (row.querySelector('.coa-code-input')?.value || '').trim();
         const num = parseInt(code, 10);
         if (!isNaN(num) && num >= 130 && num <= 140 && num !== 131) {
             const name = row.querySelector('.gl-name-input')?.value || code;
             const part = row.querySelector('.particulars-input')?.value || '';
+            const cr = parseFloat(row.querySelector('.line-amt-credit')?.value) || 0;
+            if (cr > 0) cashBankCreditTotal += cr;
             cashLines.push(`<div class="text-dark fw-semibold"><span class="font-monospace text-primary">${code}</span> — ${name}${part ? ' <span class="text-success">(' + part + ')</span>' : ''}</div>`);
         }
     });
@@ -600,7 +603,7 @@ function updatePreview() {
             badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-1"></i>Out of Balance (Diff: ৳ ' + diff.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ')';
         }
     }
-    const words = total > 0 ? numberToWordsTaka(total) : '';
+    const words = cashBankCreditTotal > 0 ? numberToWordsTaka(cashBankCreditTotal) : '';
     document.getElementById('amountWordsLine').textContent = words ? ('**** ' + words.replace(/^Taka\s+/i, '').toUpperCase().replace(/\s+ONLY$/i, '') + ' TAKA ONLY') : '**** ZERO TAKA ONLY';
     recheckAllBudgets();
 }

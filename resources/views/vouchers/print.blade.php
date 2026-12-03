@@ -176,10 +176,25 @@
         </table>
 
         <!-- AMOUNT IN WORDS & HORIZONTAL SIGNATORIES -->
+        @php
+            $wordsAmount = (float) $voucher->total_debit;
+            if ($voucher->isCashVoucher()) {
+                $cashBankCr = 0.0;
+                foreach ($voucher->entries as $e) {
+                    $cNum = (int) ($e->gla_code ?: $e->chartOfAccount?->account_code);
+                    if ($cNum >= 130 && $cNum <= 140 && $cNum !== 131 && (float) $e->credit_amount > 0) {
+                        $cashBankCr += (float) $e->credit_amount;
+                    }
+                }
+                if ($cashBankCr > 0) {
+                    $wordsAmount = $cashBankCr;
+                }
+            }
+        @endphp
         <div class="p-3">
             <div class="mb-5" style="font-size: 10.5pt;">
                 <strong>Amount in words:</strong>
-                <span class="ms-1">**** {{ strtoupper($voucher->amount_in_words ?: (number_format($voucher->total_debit, 2) . ' TAKA ONLY')) }}</span>
+                <span class="ms-1">**** {{ number_format($wordsAmount, 2) }} TAKA ONLY</span>
             </div>
 
             <div class="row text-center pt-4 mt-4">
