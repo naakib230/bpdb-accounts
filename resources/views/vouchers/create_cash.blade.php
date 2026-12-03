@@ -301,37 +301,39 @@
                         </tr>
                     </thead>
                     <tbody id="cashEntriesBody">
-                        <tr class="cash-entry-row">
-                            <td>
-                                <input type="text" list="glCodesList" class="form-control form-control-sm font-monospace fw-bold coa-code-input" placeholder="Type Code..." autocomplete="off" oninput="onCoaCodeInput(this)" onchange="onCoaCodeInput(this)" required>
-                                <input type="hidden" name="entries[0][chart_of_account_id]" class="coa-id-input" value="">
-                                <input type="hidden" name="entries[0][gla_code]" class="gla-input" value="">
-                            </td>
-                            <td>
-                                <input type="text" class="form-control form-control-sm bg-light gl-name-input fw-semibold" placeholder="Auto-filled G/L A/C Name" readonly>
-                                <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
-                            </td>
-                            <td>
-                                <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-debit" placeholder="0.00" oninput="onCashLineAmount(this)">
-                            </td>
-                            <td>
-                                <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-credit" placeholder="0.00" oninput="onCashLineAmount(this)">
-                            </td>
-                            <td>
-                                <div class="input-group input-group-sm">
-                                    <input type="text" name="entries[0][other_office_name]" class="form-control form-control-sm particulars-input" placeholder="Particulars (optional)" autocomplete="off">
-                                    <button type="button" class="btn btn-outline-primary add-contractor-btn d-none" onclick="openContractorModal(this)" title="Add New Contractor">
-                                        <i class="fa-solid fa-plus"></i>
+                        @for ($i = 0; $i < 2; $i++)
+                            <tr class="cash-entry-row">
+                                <td>
+                                    <input type="text" list="glCodesList" class="form-control form-control-sm font-monospace fw-bold coa-code-input" placeholder="Type Code..." autocomplete="off" oninput="onCoaCodeInput(this)" onchange="onCoaCodeInput(this)" required>
+                                    <input type="hidden" name="entries[{{ $i }}][chart_of_account_id]" class="coa-id-input" value="">
+                                    <input type="hidden" name="entries[{{ $i }}][gla_code]" class="gla-input" value="">
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm bg-light gl-name-input fw-semibold" placeholder="Auto-filled G/L A/C Name" readonly>
+                                    <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
+                                </td>
+                                <td>
+                                    <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-debit" placeholder="0.00" oninput="onCashLineAmount(this)">
+                                </td>
+                                <td>
+                                    <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-credit" placeholder="0.00" oninput="onCashLineAmount(this)">
+                                </td>
+                                <td>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" name="entries[{{ $i }}][other_office_name]" class="form-control form-control-sm particulars-input" placeholder="Particulars (optional)" autocomplete="off">
+                                        <button type="button" class="btn btn-outline-primary add-contractor-btn d-none" onclick="openContractorModal(this)" title="Add New Contractor">
+                                            <i class="fa-solid fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                                <input type="hidden" name="entries[{{ $i }}][amount]" class="line-amount-hidden" value="0">
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeCashRow(this)" title="Remove">
+                                        <i class="fa-solid fa-trash-can"></i>
                                     </button>
-                                </div>
-                            </td>
-                            <input type="hidden" name="entries[0][amount]" class="line-amount-hidden" value="0">
-                            <td class="text-center">
-                                <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeCashRow(this)" disabled title="Remove">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
-                            </td>
-                        </tr>
+                                </td>
+                            </tr>
+                        @endfor
                     </tbody>
                     <tfoot>
                         <tr class="fw-bold bg-light">
@@ -420,7 +422,7 @@
 
 @push('scripts')
 <script>
-let cashRowIdx = 1;
+let cashRowIdx = 2;
 const coaOptionsHtml = `@foreach ($expenseAndAssetAccounts as $acc)<option value="{{ $acc->id }}" data-code="{{ $acc->account_code }}" data-name="{{ $acc->account_code }}-{{ $acc->account_name }}">{{ $acc->account_code }}</option>@endforeach`;
 const cashTemplates = @json($templates->keyBy('id'));
 const budgetCache = {};
