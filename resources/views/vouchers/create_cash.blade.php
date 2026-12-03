@@ -313,10 +313,10 @@
                                     <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
                                 </td>
                                 <td>
-                                    <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-debit" placeholder="0.00" oninput="onCashLineAmount(this)">
+                                    <input type="number" step="0.01" min="0" name="entries[{{ $i }}][debit_amount]" class="form-control form-control-sm text-end line-amt-debit" placeholder="0.00" oninput="onCashLineAmount(this)">
                                 </td>
                                 <td>
-                                    <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-credit" placeholder="0.00" oninput="onCashLineAmount(this)">
+                                    <input type="number" step="0.01" min="0" name="entries[{{ $i }}][credit_amount]" class="form-control form-control-sm text-end line-amt-credit" placeholder="0.00" oninput="onCashLineAmount(this)">
                                 </td>
                                 <td>
                                     <div class="input-group input-group-sm">
@@ -480,8 +480,8 @@ function addCashEntryRow() {
             <input type="text" class="form-control form-control-sm bg-light gl-name-input fw-semibold" placeholder="Auto-filled G/L A/C Name" readonly>
             <div class="budget-badge mt-1" style="font-size: 0.72rem;"></div>
         </td>
-        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-debit" placeholder="0.00" oninput="onCashLineAmount(this)"></td>
-        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end line-amt-credit" placeholder="0.00" oninput="onCashLineAmount(this)"></td>
+        <td><input type="number" step="0.01" min="0" name="entries[${cashRowIdx}][debit_amount]" class="form-control form-control-sm text-end line-amt-debit" placeholder="0.00" oninput="onCashLineAmount(this)"></td>
+        <td><input type="number" step="0.01" min="0" name="entries[${cashRowIdx}][credit_amount]" class="form-control form-control-sm text-end line-amt-credit" placeholder="0.00" oninput="onCashLineAmount(this)"></td>
         <td>
             <div class="input-group input-group-sm">
                 <input type="text" name="entries[${cashRowIdx}][other_office_name]" class="form-control form-control-sm particulars-input" placeholder="Particulars (optional)" autocomplete="off">

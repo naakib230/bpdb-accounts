@@ -43,7 +43,57 @@ class VoucherPostingService
             throw ValidationException::withMessages(['date' => 'কোনো সক্রিয় অর্থবছর পাওয়া যায়নি।']);
         }
 
-        // Determine cash or bank account head
+        // If entries contain explicit debit_amount / credit_amount (new double-entry Cash Voucher UI),
+        // validate balance and save all entries directly without requiring a separate top bank_account_id.
+        $hasDoubleEntry = ! empty($data['entries']) && collect($data['entries'])->contains(function ($e) {
+            return (float) ($e['debit_amount'] ?? 0) > 0 || (float) ($e['credit_amount'] ?? 0) > 0;
+        });
+
+        if ($hasDoubleEntry) {
+            $validation   = $this->validateBalance($data['entries'], (int) $data['cost_center_id']);
+            $totalDebit   = $validation['totalDebit'];
+            $totalCredit  = $validation['totalCredit'];
+            $cleanEntries = $validation['cleanEntries'];
+
+            return DB::transaction(function () use ($data, $currentFy, $totalDebit, $totalCredit, $cleanEntries, $userId) {
+                $prefix = 'CV-' . date('Ym', strtotime($data['date'])) . '-';
+                $lastCount = Voucher::where('voucher_number', 'like', $prefix . '%')->count() + 1;
+                $voucherNumber = $prefix . str_pad((string)$lastCount, 4, '0', STR_PAD_LEFT);
+
+                $status = ($data['submit_action'] ?? '') === 'submit_for_approval' ? 'submitted' : 'draft';
+
+                $voucher = Voucher::create([
+                    'voucher_number'   => $voucherNumber,
+                    'voucher_type'     => 'cash_voucher',
+                    'cash_type'        => $data['cash_type'] ?? 'bank_payment',
+                    'date'             => $data['date'],
+                    'fiscal_year_id'   => $currentFy->id,
+                    'cost_center_id'   => $data['cost_center_id'],
+                    'bank_account_id'  => $data['bank_account_id'] ?? null,
+                    'cheque_number'    => $data['cheque_number'] ?? null,
+                    'cheque_date'      => $data['cheque_date'] ?? null,
+                    'payee_payer_name' => $data['payee_payer_name'] ?? null,
+                    'payee_address'    => $data['payee_address'] ?? null,
+                    'total_debit'      => $totalDebit,
+                    'total_credit'     => $totalCredit,
+                    'amount_in_words'  => $data['amount_in_words'] ?? null,
+                    'status'           => $status,
+                    'narration'        => $data['narration'],
+                    'attachment_path'  => $data['attachment_path'] ?? null,
+                    'prepared_by_id'   => $userId,
+                ]);
+
+                foreach ($cleanEntries as $e) {
+                    $voucher->entries()->create($e);
+                }
+
+                AuditLog::log('CREATE_CASH_VOUCHER', "ক্যাশ ভাউচার {$voucherNumber} তৈরি করা হয়েছে। স্ট্যাটাস: {$status}");
+
+                return $voucher;
+            });
+        }
+
+        // Legacy single-contra Cash/Bank Voucher flow
         $cashHead = null;
         if (str_starts_with($data['cash_type'], 'cash_')) {
             $cashHead = ChartOfAccount::where('account_code', '101010')->first();

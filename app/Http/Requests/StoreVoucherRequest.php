@@ -61,6 +61,8 @@ class StoreVoucherRequest extends FormRequest
             'entries.*.sa2_code'            => ['nullable', 'string', 'max:30'],
             'entries.*.ledger_folio'        => ['nullable', 'string', 'max:30'],
             'entries.*.amount'              => ['nullable', 'numeric', 'min:0'],
+            'entries.*.debit_amount'        => ['nullable', 'numeric', 'min:0'],
+            'entries.*.credit_amount'       => ['nullable', 'numeric', 'min:0'],
             'entries.*.other_office_name'   => ['nullable', 'string', 'max:191'],
             'entries.*.line_narration'      => ['nullable', 'string', 'max:255'],
         ];
