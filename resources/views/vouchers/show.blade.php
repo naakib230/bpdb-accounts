@@ -312,12 +312,56 @@
                 </div>
             </div>
 
-            <!-- 2. IN PAYMENT OF / EXPLANATION -->
+            <!-- 2. IN PAYMENT OF / EXPLANATION (Dynamic Table) -->
             <div class="p-3 border-bottom border-dark border-2">
-                <div class="text-center fw-semibold mb-1" style="font-size: 0.9rem;">
-                    {{ $voucher->isCashVoucher() ? 'IN PAYMENT OF (Narration / Particulars)' : 'EXPLANATION (Narration & Adjustment Reference)' }}
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <div style="width: 85px;"></div>
+                    <div class="text-center fw-semibold" style="font-size: 0.9rem;">
+                        {{ $voucher->isCashVoucher() ? 'IN PAYMENT OF (Narration / Particulars)' : 'EXPLANATION (Narration & Adjustment Reference)' }}
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2" onclick="addEditExpRow()">
+                        <i class="fa-solid fa-plus me-1"></i>Add Line
+                    </button>
                 </div>
-                <input type="text" class="form-control v-input" name="narration" value="{{ $voucher->narration }}" {{ $isEditable ? '' : 'readonly' }}>
+                <input type="hidden" name="narration" id="editNarrationHidden" value="{{ $voucher->narration }}">
+                @php
+                    $expLines = array_filter(explode(' | ', (string) $voucher->narration));
+                    if (empty($expLines)) $expLines = [''];
+                @endphp
+                <table class="table table-sm v-table mb-0">
+                    <thead>
+                        <tr style="background-color: #a6a6a6;">
+                            <th colspan="2" class="text-center text-dark fw-bold" style="width: 72%; letter-spacing: 0.18em;">IN PAYMENT OF</th>
+                            <th class="text-center fw-bold" style="width: 24%; color: #0000cc; letter-spacing: 0.12em;">AMOUNT (Taka)</th>
+                            <th style="width: 4%;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="editExpBody">
+                        @foreach ($expLines as $idx => $line)
+                            <tr class="edit-exp-row">
+                                <td class="text-center fw-semibold edit-exp-num" style="width: 5%;">{{ $idx + 1 }}</td>
+                                <td style="width: 67%;">
+                                    <input type="text" class="form-control form-control-sm border-0 bg-transparent edit-exp-line" value="{{ $line }}" oninput="syncEditExplanation()">
+                                </td>
+                                <td style="width: 24%;">
+                                    <input type="number" step="0.01" min="0" class="form-control form-control-sm border-0 bg-transparent text-end edit-exp-amt" placeholder="-" oninput="syncEditExplanation()">
+                                </td>
+                                <td class="text-center" style="width: 4%;">
+                                    <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeEditExpRow(this)" title="Remove">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td colspan="2" class="text-center">Total Amount</td>
+                            <td class="text-end font-monospace pe-2" id="editExpTotal">-</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
             </div>
 
             <!-- 3. ACCOUNTING ENTRY TABLE -->
@@ -455,6 +499,47 @@
 
 @push('scripts')
 <script>
+function addEditExpRow() {
+    const tbody = document.getElementById('editExpBody');
+    const tr = document.createElement('tr');
+    tr.className = 'edit-exp-row';
+    tr.innerHTML = `
+        <td class="text-center fw-semibold edit-exp-num" style="width: 5%;"></td>
+        <td style="width: 67%;"><input type="text" class="form-control form-control-sm border-0 bg-transparent edit-exp-line" oninput="syncEditExplanation()"></td>
+        <td style="width: 24%;"><input type="number" step="0.01" min="0" class="form-control form-control-sm border-0 bg-transparent text-end edit-exp-amt" placeholder="-" oninput="syncEditExplanation()"></td>
+        <td class="text-center" style="width: 4%;"><button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeEditExpRow(this)" title="Remove"><i class="fa-solid fa-trash-can"></i></button></td>
+    `;
+    tbody.appendChild(tr);
+    renumberEditExp();
+}
+
+function removeEditExpRow(btn) {
+    const rows = document.querySelectorAll('.edit-exp-row');
+    if (rows.length > 1) {
+        btn.closest('tr').remove();
+        renumberEditExp();
+        syncEditExplanation();
+    }
+}
+
+function renumberEditExp() {
+    document.querySelectorAll('.edit-exp-row').forEach((r, i) => {
+        r.querySelector('.edit-exp-num').textContent = i + 1;
+    });
+}
+
+function syncEditExplanation() {
+    const lines = [];
+    document.querySelectorAll('.edit-exp-line').forEach(el => {
+        const v = el.value.trim();
+        if (v) lines.push(v);
+    });
+    document.getElementById('editNarrationHidden').value = lines.join(' | ');
+    let total = 0;
+    document.querySelectorAll('.edit-exp-amt').forEach(el => total += parseFloat(el.value) || 0);
+    document.getElementById('editExpTotal').textContent = total > 0 ? total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-';
+}
+
 function toggleEditMode() {
     const clean = document.getElementById('cleanViewSheet');
     const form  = document.getElementById('voucherEditForm');
