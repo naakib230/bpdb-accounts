@@ -82,6 +82,11 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2">
+            @if ($isEditable)
+                <button type="button" id="toggleEditBtn" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm" onclick="toggleEditMode()">
+                    <i class="fa-solid fa-pen-to-square me-1"></i>সংশোধন করুন (Modify)
+                </button>
+            @endif
             <a href="{{ route('vouchers.print', $voucher) }}" target="_blank" class="btn btn-dark btn-sm rounded-pill px-3 shadow-sm">
                 <i class="fa-solid fa-print me-1"></i>Print / PDF
             </a>
@@ -134,7 +139,125 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('vouchers.update', $voucher) }}" id="voucherEditForm">
+    <!-- CLEAN VIEW SHEET (Matches Official Print Layout) -->
+    <div id="cleanViewSheet" class="bpdb-voucher-sheet mb-4" style="font-family: 'Times New Roman', Georgia, serif;">
+        <div class="row g-0 border-bottom border-dark border-2">
+            <div class="col-7 p-2 border-end border-dark d-flex flex-column justify-content-between">
+                <div class="d-flex align-items-center gap-2">
+                    <img src="{{ asset('images/bpdb-logo.png') }}" alt="BPDB" style="width: 38px; height: 38px; object-fit: contain;">
+                    <div class="fw-bold fs-5" style="letter-spacing: 0.04em;">POWER DEVELOPMENT BOARD</div>
+                </div>
+                <div class="mt-2 pt-1 border-top border-dark">
+                    <span class="v-label">OFFICE :</span>
+                    <span class="fw-bold ms-1">{{ $voucher->costCenter?->code }} - {{ $voucher->costCenter?->name }}</span>
+                </div>
+            </div>
+            <div class="col-5 p-2">
+                <div class="text-center fw-bold fs-5 border-bottom border-dark pb-1 mb-1" style="letter-spacing: 0.08em;">
+                    {{ $voucher->isCashVoucher() ? 'CASH VOUCHER' : 'JOURNAL VOUCHER' }}
+                </div>
+                <table class="w-100" style="font-size: 0.9rem;">
+                    <tr>
+                        <td class="v-label" style="width: 40%;">DATE :</td>
+                        <td class="fw-bold border-bottom border-dark">{{ $voucher->date->format('d-M-Y') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="v-label">{{ $voucher->isCashVoucher() ? 'CV. NO :' : 'JA NO :' }}</td>
+                        <td class="fw-bold border-bottom border-dark">{{ $voucher->voucher_number }}</td>
+                    </tr>
+                    @if ($voucher->isCashVoucher())
+                        <tr>
+                            <td class="v-label">CHEQUE NO. :</td>
+                            <td class="fw-bold border-bottom border-dark">
+                                {{ $voucher->cheque_number ?: 'N/A' }}
+                                @if($voucher->cheque_date) ({{ $voucher->cheque_date->format('d/m/y') }}) @endif
+                            </td>
+                        </tr>
+                    @endif
+                </table>
+            </div>
+        </div>
+
+        @if ($voucher->isCashVoucher())
+            <div class="row g-0 border-bottom border-dark border-2">
+                <div class="col-9 p-2 border-end border-dark">
+                    <div class="v-label text-center border-bottom border-dark pb-1 mb-1">IN PAYMENT OF</div>
+                    <div style="min-height: 36px;">{{ $voucher->narration }}</div>
+                </div>
+                <div class="col-3 p-2">
+                    <div class="v-label text-center border-bottom border-dark pb-1 mb-1">AMOUNT</div>
+                    <div class="text-end fw-bold fs-6 mt-1">{{ number_format($voucher->total_debit, 2) }}</div>
+                </div>
+            </div>
+        @else
+            <div class="p-2 border-bottom border-dark border-2">
+                <div class="v-label text-center border-bottom border-dark pb-1 mb-1">EXPLANATION</div>
+                <div style="min-height: 36px;">{{ $voucher->narration }}</div>
+            </div>
+        @endif
+
+        <div class="table-responsive">
+            <table class="table table-sm v-table mb-0">
+                <thead style="background-color: #d9d9d9;">
+                    <tr>
+                        <th style="width: 13%;">G/L A/C No</th>
+                        <th style="width: 37%;">G/L A/C Name</th>
+                        <th style="width: 15%;">Debit Amount</th>
+                        <th style="width: 15%;">Credit Amount</th>
+                        <th style="width: 20%;">Particulars</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($voucher->entries as $entry)
+                        <tr>
+                            <td class="font-monospace">{{ $entry->gla_code ?: $entry->chartOfAccount?->account_code }}</td>
+                            <td>{{ $entry->chartOfAccount?->account_code }}-{{ $entry->chartOfAccount?->account_name }}</td>
+                            <td class="text-end font-monospace">{{ number_format($entry->debit_amount, 2) }}</td>
+                            <td class="text-end font-monospace">{{ number_format($entry->credit_amount, 2) }}</td>
+                            <td>{{ $entry->other_office_name ?? '' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td colspan="2" class="text-end">Total</td>
+                        <td class="text-end font-monospace">{{ number_format($voucher->total_debit, 2) }}</td>
+                        <td class="text-end font-monospace">{{ number_format($voucher->total_credit, 2) }}</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="p-3">
+            <div class="mb-5" style="font-size: 0.95rem;">
+                <strong>Amount in words:</strong>
+                <span class="ms-1">**** {{ $voucher->amount_in_words ?: (number_format($voucher->total_debit, 2) . ' Taka Only') }}</span>
+            </div>
+            <div class="row text-center pt-4 mt-3">
+                <div class="col-4">
+                    <div class="mx-auto border-top border-dark pt-1" style="width: 80%;">
+                        <div class="small">Prepared By</div>
+                        <div class="fw-bold text-uppercase mt-1 small">{{ $voucher->preparedBy?->name ?: '-' }}</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="mx-auto border-top border-dark pt-1" style="width: 80%;">
+                        <div class="small">Checked By</div>
+                        <div class="fw-bold text-uppercase mt-1 small">{{ $voucher->checkedBy?->name ?: '' }}</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="mx-auto border-top border-dark pt-1" style="width: 80%;">
+                        <div class="small">Approved By</div>
+                        <div class="fw-bold text-uppercase mt-1 small">{{ $voucher->approvedBy?->name ?: '' }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ route('vouchers.update', $voucher) }}" id="voucherEditForm" class="d-none">
         @csrf
         @method('PUT')
 
@@ -332,6 +455,21 @@
 
 @push('scripts')
 <script>
+function toggleEditMode() {
+    const clean = document.getElementById('cleanViewSheet');
+    const form  = document.getElementById('voucherEditForm');
+    const btn   = document.getElementById('toggleEditBtn');
+    if (form.classList.contains('d-none')) {
+        clean.classList.add('d-none');
+        form.classList.remove('d-none');
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-eye me-1"></i>প্রিভিউ দেখুন (View)';
+    } else {
+        form.classList.add('d-none');
+        clean.classList.remove('d-none');
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-pen-to-square me-1"></i>সংশোধন করুন (Modify)';
+    }
+}
+
 let editRowIdx = {{ $voucher->entries->count() }};
 const coaByCode = {
     @foreach ($accounts as $acc)
