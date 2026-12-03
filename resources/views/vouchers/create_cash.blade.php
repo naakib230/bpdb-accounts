@@ -76,6 +76,14 @@
     .v-auto-row {
         background-color: #ecfdf5 !important;
     }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    input[type=number] {
+        -moz-appearance: textfield;
+    }
     @page {
         size: A4 portrait;
         margin: 8mm;
