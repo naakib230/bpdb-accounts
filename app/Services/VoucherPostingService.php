@@ -78,7 +78,7 @@ class VoucherPostingService
                     'total_credit'     => $totalCredit,
                     'amount_in_words'  => $data['amount_in_words'] ?? null,
                     'status'           => $status,
-                    'narration'        => $data['narration'],
+                    'narration'        => $data['narration'] ?? '',
                     'attachment_path'  => $data['attachment_path'] ?? null,
                     'prepared_by_id'   => $userId,
                 ]);
