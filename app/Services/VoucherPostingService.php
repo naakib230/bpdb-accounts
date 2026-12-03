@@ -319,7 +319,15 @@ class VoucherPostingService
             $totalDebit += $debit;
             $totalCredit += $credit;
 
-            $coaId = (int) $entry['chart_of_account_id'];
+            $coaId = ! empty($entry['chart_of_account_id']) ? (int) $entry['chart_of_account_id'] : 0;
+            if (! $coaId && ! empty($entry['gla_code'])) {
+                $coaId = (int) (ChartOfAccount::whereRaw('LOWER(TRIM(account_code)) = ?', [strtolower(trim($entry['gla_code']))])->value('id') ?? 0);
+            }
+            if (! $coaId) {
+                throw ValidationException::withMessages([
+                    'entries' => 'সঠিক G/L A/C No (হিসাব কোড) নির্বাচন করুন।',
+                ]);
+            }
             $codes = $this->resolveCodeParts($coaId, $entry);
 
             $cleanEntries[] = [

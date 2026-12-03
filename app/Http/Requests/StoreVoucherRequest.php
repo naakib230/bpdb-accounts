@@ -55,7 +55,7 @@ class StoreVoucherRequest extends FormRequest
             'submit_action'                 => ['required', 'in:save_draft,submit_for_approval'],
             'attachment'                    => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'entries'                       => ['nullable', 'array'],
-            'entries.*.chart_of_account_id' => ['required_with:entries', 'exists:chart_of_accounts,id'],
+            'entries.*.chart_of_account_id' => ['nullable', 'exists:chart_of_accounts,id'],
             'entries.*.gla_code'            => ['nullable', 'string', 'max:30'],
             'entries.*.sa1_code'            => ['nullable', 'string', 'max:30'],
             'entries.*.sa2_code'            => ['nullable', 'string', 'max:30'],
