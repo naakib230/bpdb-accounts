@@ -99,7 +99,7 @@
                             <td class="v-label">CHEQUE NO. :</td>
                             <td class="fw-bold border-bottom border-dark">
                                 {{ $voucher->cheque_number ?: 'N/A' }}
-                                @if($voucher->cheque_date) ({{ $voucher->cheque_date->format('d/m/y') }}) @endif
+                                @if($voucher->cheque_date) ({{ $voucher->cheque_date->format('j-M-y') }}) @endif
                             </td>
                         </tr>
                     @endif
