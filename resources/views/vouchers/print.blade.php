@@ -73,7 +73,7 @@
                 <div class="d-flex align-items-center gap-2">
                     <img src="{{ asset('images/bpdb-logo.png') }}" alt="BPDB" style="width: 38px; height: 38px; object-fit: contain;">
                     <div>
-                        <div class="fw-bold fs-5" style="letter-spacing: 0.04em;">POWER DEVELOPMENT BOARD</div>
+                        <div class="fw-bold fs-5" style="letter-spacing: 0.04em;">BANGLADESH POWER DEVELOPMENT BOARD</div>
                     </div>
                 </div>
                 <div class="mt-2 pt-1 border-top border-dark">

@@ -173,7 +173,7 @@
             <div class="row g-0 border-bottom border-dark border-2">
                 <!-- Left: POWER DEVELOPMENT BOARD & OFFICE -->
                 <div class="col-12 col-lg-7 p-3 border-end border-dark">
-                    <h4 class="fw-bold mb-1 tracking-wide" style="letter-spacing: 0.03em;">POWER DEVELOPMENT BOARD</h4>
+                    <h4 class="fw-bold mb-1 tracking-wide" style="letter-spacing: 0.03em;">BANGLADESH POWER DEVELOPMENT BOARD</h4>
                     <div class="text-muted small mb-2">বাংলাদেশ বিদ্যুৎ উন্নয়ন বোর্ড (বিউবো)</div>
 
                     <div class="row g-2 align-items-center mt-1">

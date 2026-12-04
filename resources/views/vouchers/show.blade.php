@@ -145,7 +145,7 @@
             <div class="col-7 p-2 border-end border-dark d-flex flex-column justify-content-between">
                 <div class="d-flex align-items-center gap-2">
                     <img src="{{ asset('images/bpdb-logo.png') }}" alt="BPDB" style="width: 38px; height: 38px; object-fit: contain;">
-                    <div class="fw-bold fs-5" style="letter-spacing: 0.04em;">POWER DEVELOPMENT BOARD</div>
+                    <div class="fw-bold fs-5" style="letter-spacing: 0.04em;">BANGLADESH POWER DEVELOPMENT BOARD</div>
                 </div>
                 <div class="mt-2 pt-1 border-top border-dark">
                     <span class="v-label">OFFICE :</span>
@@ -310,7 +310,7 @@
             <!-- 1. HEADER SECTION -->
             <div class="row g-0 border-bottom border-dark border-2">
                 <div class="col-12 col-lg-7 p-3 border-end border-dark">
-                    <h4 class="fw-bold mb-1" style="letter-spacing: 0.03em;">POWER DEVELOPMENT BOARD</h4>
+                    <h4 class="fw-bold mb-1" style="letter-spacing: 0.03em;">BANGLADESH POWER DEVELOPMENT BOARD</h4>
                     <div class="text-muted small mb-2">বাংলাদেশ বিদ্যুৎ উন্নয়ন বোর্ড (বিউবো)</div>
 
                     <div class="row g-2 align-items-center mt-1">
