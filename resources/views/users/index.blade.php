@@ -354,7 +354,13 @@
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold">ইউজারনেম / ERP নম্বর <span class="text-danger">*</span></label>
-                        <input type="text" name="username" class="form-control" placeholder="যেমন: 140012345" required>
+                        <div class="input-group">
+                            <input type="text" name="username" id="createErpInput" class="form-control" placeholder="যেমন: 140012345" required>
+                            <button type="button" class="btn btn-outline-success" id="syncErpBtn" onclick="syncUserFromErp()">
+                                <i class="fa-solid fa-rotate me-1"></i>Sync ERP
+                            </button>
+                        </div>
+                        <div id="erpSyncStatus" class="small mt-1"></div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold">পাসওয়ার্ড <span class="text-danger">*</span></label>
@@ -362,15 +368,15 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold">পূর্ণ নাম (বাংলা)</label>
-                        <input type="text" name="name_bn" class="form-control" placeholder="যেমন: মো. কামরুল হাসান">
+                        <input type="text" name="name_bn" id="createNameBn" class="form-control" placeholder="যেমন: মো. কামরুল হাসান">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold">পূর্ণ নাম (ইংরেজি) <span class="text-danger">*</span></label>
-                        <input type="text" name="name" class="form-control" placeholder="যেমন: Md. Kamrul Hasan" required>
+                        <input type="text" name="name" id="createNameEn" class="form-control" placeholder="যেমন: Md. Kamrul Hasan" required>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold">পদবি</label>
-                        <input type="text" name="designation" class="form-control" placeholder="যেমন: সহকারী পরিচালক (হিসাব)">
+                        <input type="text" name="designation" id="createDesignation" class="form-control" placeholder="যেমন: সহকারী পরিচালক (হিসাব)">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold">আঞ্চলিক হিসাব দপ্তর (আহিদ / RAO)</label>
@@ -485,3 +491,47 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+async function syncUserFromErp() {
+    const erpNo = document.getElementById('createErpInput').value.trim();
+    const statusEl = document.getElementById('erpSyncStatus');
+    const btn = document.getElementById('syncErpBtn');
+
+    if (!erpNo) {
+        statusEl.innerHTML = '<span class="text-danger">অনুগ্রহ করে ERP নম্বর লিখুন।</span>';
+        return;
+    }
+
+    btn.disabled = true;
+    statusEl.innerHTML = '<span class="text-primary"><i class="fa-solid fa-spinner fa-spin me-1"></i>ERP থেকে তথ্য আনা হচ্ছে...</span>';
+
+    try {
+        const res = await fetch(`{{ route('users.erp_lookup') }}?erp_no=${encodeURIComponent(erpNo)}`);
+        const json = await res.json();
+        if (json.success) {
+            if (json.name) document.getElementById('createNameEn').value = json.name;
+            if (json.name_bn) document.getElementById('createNameBn').value = json.name_bn;
+            if (json.designation) document.getElementById('createDesignation').value = json.designation;
+            const modal = document.getElementById('createUserModal');
+            if (modal) {
+                const emailInput = modal.querySelector('input[name="email"]');
+                const phoneInput = modal.querySelector('input[name="phone"]');
+                const officeInput = modal.querySelector('input[name="office_name"]');
+                if (emailInput && json.email) emailInput.value = json.email;
+                if (phoneInput && json.phone) phoneInput.value = json.phone;
+                if (officeInput && json.office_name) officeInput.value = json.office_name;
+            }
+            statusEl.innerHTML = '<span class="text-success"><i class="fa-solid fa-check-circle me-1"></i>ERP থেকে তথ্য সিঙ্ক হয়েছে!</span>';
+        } else {
+            statusEl.innerHTML = `<span class="text-danger">${json.message || 'তথ্য পাওয়া যায়নি।'}</span>`;
+        }
+    } catch (e) {
+        statusEl.innerHTML = '<span class="text-danger">ERP সার্ভারের সাথে সংযোগ করা যায়নি।</span>';
+    } finally {
+        btn.disabled = false;
+    }
+}
+</script>
+@endpush

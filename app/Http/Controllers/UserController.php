@@ -9,6 +9,8 @@ use App\Models\CostCenter;
 use App\Models\RegionalAccountsOffice;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\BpdbErpAuthService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -161,5 +163,31 @@ class UserController extends Controller
         AuditLog::log('ASSIGN_USER_SCOPE', "ব্যবহারকারী '{$user->username}' এর কস্ট সেন্টার, ব্যাংক ও হিসাব খাত সুযোগ আপডেট করা হয়েছে।");
 
         return back()->with('success', 'ব্যবহারকারীর সুযোগ (Scope) সফলভাবে সংরক্ষিত হয়েছে।');
+    }
+
+    public function lookupErp(Request $request, BpdbErpAuthService $erpService): JsonResponse
+    {
+        $erpNo = trim((string) $request->query('erp_no', ''));
+        if ($erpNo === '') {
+            return response()->json(['success' => false, 'message' => 'অনুগ্রহ করে ERP নম্বর লিখুন।'], 422);
+        }
+
+        $record = $erpService->fetchEmployeeFromErp($erpNo);
+        if (! $record) {
+            return response()->json(['success' => false, 'message' => 'ERP সার্ভারে এই নম্বরের কোনো কর্মকর্তা/কর্মচারী পাওয়া যায়নি।'], 404);
+        }
+
+        $desigInfo = $erpService->resolveDesignationInfo($record);
+
+        return response()->json([
+            'success'     => true,
+            'erp_no'      => $record['No'] ?? $erpNo,
+            'name'        => trim(($record['First_Name'] ?? '') . ' ' . ($record['Middle_Name'] ?? '') . ' ' . ($record['Last_Name'] ?? '')) ?: ($record['FullName'] ?? ''),
+            'name_bn'     => $record['Name_Bangla'] ?? '',
+            'designation' => $desigInfo['name_bn'] ?? ($desigInfo['name'] ?? ($record['Job_Title'] ?? '')),
+            'office_name' => $record['Office_Name'] ?? ($record['Posting_Place'] ?? ''),
+            'email'       => $record['E_Mail'] ?? ($record['Company_E_Mail'] ?? ''),
+            'phone'       => $record['Mobile_Phone_No'] ?? ($record['Phone_No'] ?? ''),
+        ]);
     }
 }

@@ -134,6 +134,7 @@ Route::middleware('auth')->group(function () {
 
     // Individual Users Management
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/erp-lookup', [UserController::class, 'lookupErp'])->name('users.erp_lookup');
     Route::post('/users', [UserController::class, 'store'])->name('users.store');
     Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
     Route::post('/users/{user}/toggle', [UserController::class, 'toggleActive'])->name('users.toggle');
