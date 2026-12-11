@@ -8,6 +8,20 @@ echo "=========================================================="
 echo " BPDB Accounts Live Deployment Started..."
 echo "=========================================================="
 
+# The app container owns these runtime directories as www-data. Make only
+# the directories containing tracked placeholders writable before Git checkout.
+if [ "$(docker inspect --format='{{.State.Running}}' bpdb_accounts_app 2>/dev/null || true)" = "true" ]; then
+    docker exec -u 0 bpdb_accounts_app chmod 777 \
+        /var/www/html/bootstrap/cache \
+        /var/www/html/storage \
+        /var/www/html/storage/app \
+        /var/www/html/storage/app/public \
+        /var/www/html/storage/framework/cache/data \
+        /var/www/html/storage/framework/sessions \
+        /var/www/html/storage/framework/views \
+        /var/www/html/storage/logs
+fi
+
 while read oldrev newrev ref
 do
     BRANCH=$(git rev-parse --symbolic --abbrev-ref "$ref" 2>/dev/null || echo "$ref" | sed 's#refs/heads/##')
