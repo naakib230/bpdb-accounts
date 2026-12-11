@@ -33,16 +33,7 @@ else
     sed -i 's/^WEB_PORT=.*/WEB_PORT=1972/' .env
 fi
 
-# Ensure ERP OData credentials in .env
-if ! grep -q "^ERP_ODATA_ENDPOINT=" .env; then
-    echo "ERP_ODATA_ENDPOINT=\"http://bc1.bdpowersectorerp.com:7048/POWERDIVBCONE/ODataV4/Company('BPDB')/Employee_Card\"" >> .env
-fi
-if ! grep -q "^ERP_ODATA_USERNAME=" .env; then
-    echo "ERP_ODATA_USERNAME=\"bpdb_diraccounts_admin\"" >> .env
-fi
-if ! grep -q "^ERP_ODATA_PASSWORD=" .env; then
-    echo "ERP_ODATA_PASSWORD=\"Bpdb12345\"" >> .env
-fi
+# ERP credentials and HTTPS endpoint must be provisioned outside the repository.
 if ! grep -q "^ERP_ODATA_TIMEOUT=" .env; then
     echo "ERP_ODATA_TIMEOUT=30" >> .env
 else

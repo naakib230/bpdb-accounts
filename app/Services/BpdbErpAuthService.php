@@ -256,43 +256,14 @@ class BpdbErpAuthService
             return null;
         }
 
-        // হার্ডকোডেড সিস্টেম অ্যাডমিন ফলব্যাক ডেটা
-        if ($originalIdentifier === '140011111') {
-            return [
-                'No'                    => '140011111',
-                'Name'                  => 'Nur Ahammad Akib',
-                'First_Name'            => 'নূর আহাম্মদ আকিব',
-                'Name_in_Bangla'        => 'নূর আহাম্মদ আকিব',
-                'Designation_Code'      => '897',
-                'Designation'           => 'Senior Assistant Director (Accs/Fin./Audit/C.O.)',
-                'Designation_in_Bangla' => 'সিনিয়র সহকারী পরিচালক (হিসাব/অর্থ/অডিট/বাণিজ্যিক পরিচালন)',
-                'Office_Name'           => 'Directorate of Accounts',
-                'Office_Name_in_Bangla' => 'হিসাব পরিদপ্তর, ওয়াপদা ভবন, ঢাকা',
-                'Post_Type'             => 'Officer',
-                'Status'                => 'Working',
-            ];
+        $erpConfig = $this->erpConnectionConfig();
+        if ($erpConfig === null) {
+            return null;
         }
-
-        if ($originalIdentifier === '140038764') {
-            return [
-                'No'                    => '140038764',
-                'Name'                  => 'Md. Asifuzzaman',
-                'First_Name'            => 'মোঃ আসিফুজ্জামান',
-                'Name_in_Bangla'        => 'মোঃ আসিফুজ্জামান',
-                'Designation_Code'      => '138',
-                'Designation'           => 'Executive Engineer',
-                'Designation_in_Bangla' => 'নির্বাহী প্রকৌশলী / সিস্টেম অ্যানালিস্ট',
-                'Office_Name'           => 'Computer Center',
-                'Office_Name_in_Bangla' => 'কম্পিউটার সেন্টার, ওয়াপদা ভবন, ঢাকা',
-                'Post_Type'             => 'Officer',
-                'Status'                => 'Working',
-            ];
-        }
-
-        $endpoint = (string) (config('services.erp.endpoint') ?: "http://bc1.bdpowersectorerp.com:7048/POWERDIVBCONE/ODataV4/Company('BPDB')/Employee_Card");
-        $username = (string) (config('services.erp.username') ?: "bpdb_diraccounts_admin");
-        $password = (string) (config('services.erp.password') ?: "Bpdb12345");
-        $timeout  = (int) (config('services.erp.timeout') ?: 30);
+        $endpoint = $erpConfig['endpoint'];
+        $username = $erpConfig['username'];
+        $password = $erpConfig['password'];
+        $timeout = $erpConfig['timeout'];
 
         $cleanIdentifier = str_replace("'", "''", $originalIdentifier);
         $cleanNoSpaces = str_replace([' ', '-'], '', $cleanIdentifier);
@@ -352,10 +323,14 @@ class BpdbErpAuthService
             return 'uploads/profiles/' . basename($existing[0]);
         }
 
-        $endpoint = (string) (config('services.erp.endpoint') ?: "http://bc1.bdpowersectorerp.com:7048/POWERDIVBCONE/ODataV4/Company('BPDB')/Employee_Card");
-        $username = (string) (config('services.erp.username') ?: "bpdb_diraccounts_admin");
-        $password = (string) (config('services.erp.password') ?: "Bpdb12345");
-        $timeout  = (int) (config('services.erp.timeout') ?: 30);
+        $erpConfig = $this->erpConnectionConfig();
+        if ($erpConfig === null) {
+            return null;
+        }
+        $endpoint = $erpConfig['endpoint'];
+        $username = $erpConfig['username'];
+        $password = $erpConfig['password'];
+        $timeout = $erpConfig['timeout'];
 
         $offset = strpos($endpoint, '/ODataV4/');
         if ($offset === false) {
@@ -451,5 +426,31 @@ class BpdbErpAuthService
         }
 
         return null;
+    }
+
+    private function erpConnectionConfig(): ?array
+    {
+        $endpoint = trim((string) config('services.erp.endpoint', ''));
+        $username = (string) config('services.erp.username', '');
+        $password = (string) config('services.erp.password', '');
+        $parts = parse_url($endpoint);
+
+        if (
+            ! is_array($parts)
+            || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+            || empty($parts['host'])
+            || $username === ''
+            || $password === ''
+        ) {
+            Log::error('ERP integration is disabled: configure an HTTPS endpoint and credentials.');
+            return null;
+        }
+
+        return [
+            'endpoint' => $endpoint,
+            'username' => $username,
+            'password' => $password,
+            'timeout' => max(1, (int) config('services.erp.timeout', 15)),
+        ];
     }
 }

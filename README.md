@@ -24,10 +24,12 @@ git push live main
 
 ## অনুমোদিত সিস্টেম অ্যাডমিনিস্ট্রেটর (System Administrators)
 
-| ERP No. / ইউজারনেম | পাসওয়ার্ড | ভূমিকা (Role) | নাম, পদবি ও দপ্তর |
-| :--- | :--- | :--- | :--- |
-| **`140011111`** | `Systemadmin123@` | সিস্টেম অ্যাডমিনিস্ট্রেটর | নূর আহাম্মদ আকিব, সিনিয়র সহকারী পরিচালক (হিসাব পরিদপ্তর, ঢাকা) |
-| **`140038764`** | `Systemadmin123@` | সিস্টেম অ্যাডমিনিস্ট্রেটর | মোঃ আসিফুজ্জামান, নির্বাহী প্রকৌশলী (কম্পিউটার সেন্টার, ঢাকা) |
+| ERP No. / ইউজারনেম | ভূমিকা (Role) | নাম, পদবি ও দপ্তর |
+| :--- | :--- | :--- |
+| **`140011111`** | সিস্টেম অ্যাডমিনিস্ট্রেটর | নূর আহাম্মদ আকিব, সিনিয়র সহকারী পরিচালক (হিসাব পরিদপ্তর, ঢাকা) |
+| **`140038764`** | সিস্টেম অ্যাডমিনিস্ট্রেটর | মোঃ আসিফুজ্জামান, নির্বাহী প্রকৌশলী (কম্পিউটার সেন্টার, ঢাকা) |
+
+Administrator passwords are not documented or reset by repeatable seeding. For first-time provisioning only, set distinct `SYSTEM_ADMIN_140011111_INITIAL_PASSWORD` and `SYSTEM_ADMIN_140038764_INITIAL_PASSWORD` secrets in the deployment environment. Rotate any previously exposed administrator passwords and invalidate existing sessions.
 
 ### অনুমোদিত পদবীসমূহ (Finance Cadre Only)
 বিউবো সেন্ট্রাল ERP OData যাচাইকরণের মাধ্যমে শুধুমাত্র নিচের ১২টি পদবীধারী কর্মকর্তা/কর্মচারীগণ এই সিস্টেমে লগইন/অ্যাক্টিভেশন করতে পারবেন:

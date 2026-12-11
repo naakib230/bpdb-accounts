@@ -132,10 +132,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/year-closing', [YearClosingController::class, 'index'])->name('year_closing.index');
     Route::post('/year-closing/process', [YearClosingController::class, 'processClose'])->name('year_closing.process');
 
-    // Individual Users Management
-    Route::get('/users', [UserController::class, 'index'])->name('users.index');
-    Route::get('/users/erp-lookup', [UserController::class, 'lookupErp'])->name('users.erp_lookup');
-    Route::post('/users', [UserController::class, 'store'])->name('users.store');
-    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
-    Route::post('/users/{user}/toggle', [UserController::class, 'toggleActive'])->name('users.toggle');
+    // Individual Users Management: privileged account and role administration.
+    Route::middleware('role:system_admin')->group(function () {
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::get('/users/erp-lookup', [UserController::class, 'lookupErp'])->name('users.erp_lookup');
+        Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::post('/users/{user}/toggle', [UserController::class, 'toggleActive'])->name('users.toggle');
+    });
 });

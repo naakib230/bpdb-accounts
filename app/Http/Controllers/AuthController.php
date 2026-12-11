@@ -150,6 +150,12 @@ class AuthController extends Controller
         }
 
         $erpNo = trim((string) ($record['No'] ?? ''));
+        if ($erpAuthService->isSystemAdmin($erpNo)) {
+            throw ValidationException::withMessages([
+                'identifier' => 'সিস্টেম অ্যাডমিন অ্যাকাউন্ট প্রথমবার সক্রিয়করণের মাধ্যমে তৈরি করা যায় না।',
+            ]);
+        }
+
         $desigInfo = $erpAuthService->resolveDesignationInfo($record);
         $desigCode = $desigInfo['code'] ?? trim((string) ($record['Designation_Code'] ?? ''));
 
@@ -202,7 +208,14 @@ class AuthController extends Controller
             'password.confirmed' => 'পাসওয়ার্ড নিশ্চিতকরণ মিলছে না।',
         ]);
 
-        $erpNo = $verification['erp_no'];
+        $erpNo = (string) $verification['erp_no'];
+        if ($erpAuthService->isSystemAdmin($erpNo)) {
+            session()->forget('first_time_verification');
+
+            return redirect()->route('first_time')
+                ->with('error', 'সিস্টেম অ্যাডমিন অ্যাকাউন্ট প্রথমবার সক্রিয়করণের মাধ্যমে তৈরি করা যায় না।');
+        }
+
         $desigCode = $verification['designation_code'] ?? null;
         $desigInfo = $erpAuthService->resolveDesignationInfo(['Designation_Code' => $desigCode, 'Designation' => $verification['designation'], 'Designation_in_Bangla' => $verification['designation']]);
 
