@@ -56,7 +56,6 @@ fi
 
 # Ensure storage & runtime directories and permissions
 mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache database public/uploads/profiles 2>/dev/null || true
-chmod -R 777 storage bootstrap/cache database public public/uploads 2>/dev/null || true
 
 # Launch using docker-compose.yml
 echo " Launching Docker Compose stack (Port 1972)..."
@@ -82,9 +81,9 @@ docker exec bpdb_accounts_app php artisan view:clear 2>/dev/null || true
 docker exec bpdb_accounts_app php artisan route:clear 2>/dev/null || true
 docker exec bpdb_accounts_app php artisan config:clear 2>/dev/null || true
 
-# Ensure container runtime permissions for www-data
-docker exec -u 0 bpdb_accounts_app chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
-docker exec -u 0 bpdb_accounts_app chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
+# Keep writable runtime paths owned by the application user without making them world-writable.
+docker exec -u 0 bpdb_accounts_app chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/public/uploads 2>/dev/null || true
+docker exec -u 0 bpdb_accounts_app sh -c 'find /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/public/uploads -type d -exec chmod 775 {} + && find /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/public/uploads -type f -exec chmod 644 {} +' 2>/dev/null || true
 
 echo ""
 echo "=========================================================="
