@@ -30,12 +30,14 @@
             <form method="GET" action="{{ route('ledger.index') }}" class="row g-2 align-items-end">
                 <div class="col-12 col-md-4">
                     <label class="form-label small text-muted mb-1">হিসাব খাত (Chart of Account) <span class="text-danger">*</span></label>
-                    <select name="chart_of_account_id" class="form-select form-select-sm" required onchange="this.form.submit()">
-                        @foreach ($accounts as $acc)
+                    <select name="chart_of_account_id" class="form-select form-select-sm" required onchange="this.form.submit()" @disabled($accounts->isEmpty())>
+                        @forelse ($accounts as $acc)
                             <option value="{{ $acc->id }}" @selected($selectedAccount && $selectedAccount->id == $acc->id)>
                                 {{ $acc->account_code }} - {{ $acc->account_name_bn }} ({{ ucfirst($acc->account_type) }})
                             </option>
-                        @endforeach
+                        @empty
+                            <option value="">পোস্টকৃত লেনদেন বা প্রারম্ভিক জেরসহ কোনো হিসাব খাত নেই</option>
+                        @endforelse
                     </select>
                 </div>
 

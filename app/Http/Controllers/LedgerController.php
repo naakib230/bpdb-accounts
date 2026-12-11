@@ -17,18 +17,38 @@ class LedgerController extends Controller
     public function index(Request $request): View
     {
         $user = Auth::user();
-        $accounts = ChartOfAccount::leaf()->orderBy('account_code')->get();
+        $costCenterId = $request->input('cost_center_id');
+
+        $accountsQuery = ChartOfAccount::leaf()
+            ->where(function ($query) use ($costCenterId) {
+                $query->where('opening_balance', '!=', 0)
+                    ->orWhereHas('voucherEntries', function ($entryQuery) use ($costCenterId) {
+                        $entryQuery->whereHas('voucher', fn ($voucherQuery) => $voucherQuery->where('status', 'posted'));
+
+                        if ($costCenterId) {
+                            $entryQuery->where(function ($costCenterQuery) use ($costCenterId) {
+                                $costCenterQuery->where('cost_center_id', $costCenterId)
+                                    ->orWhereHas('voucher', fn ($voucherQuery) => $voucherQuery->where('cost_center_id', $costCenterId));
+                            });
+                        }
+                    });
+            })
+            ->orderBy('account_code');
+
+        $accounts = $accountsQuery->get();
 
         $costCenters = $user->isSystemAdmin() || $user->isDirectorAccounts()
             ? CostCenter::active()->get()
             : $user->costCenters;
 
         $selectedAccountId = $request->input('chart_of_account_id');
-        $selectedAccount = $selectedAccountId ? ChartOfAccount::find($selectedAccountId) : $accounts->first();
+        $selectedAccount = $selectedAccountId
+            ? $accounts->firstWhere('id', (int) $selectedAccountId)
+            : null;
+        $selectedAccount ??= $accounts->first();
 
         $fromDate = $request->input('from_date', date('Y-07-01'));
         $toDate   = $request->input('to_date', date('Y-m-d'));
-        $costCenterId = $request->input('cost_center_id');
 
         $ledgerData = [];
         $openingBalance = 0.0;
