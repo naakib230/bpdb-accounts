@@ -59,7 +59,7 @@ class RegionalAccountsOfficeController extends Controller
 
         $office = RegionalAccountsOffice::create($data);
 
-        AuditLog::log('RAO_CREATED', "নতুন আঞ্চলিক হিসাব দপ্তর '{$office->name_bn}' (কোড: {$office->code}) তৈরি করা হয়েছে।", $office);
+        AuditLog::log('RAO_CREATED', "নতুন আঞ্চলিক হিসাব দপ্তর '{$office->name_bn}' (কোড: {$office->code}) তৈরি করা হয়েছে।");
 
         return redirect()->route('raos.index')->with('success', "আঞ্চলিক হিসাব দপ্তর '{$office->name_bn}' সফলভাবে যুক্ত হয়েছে।");
     }
@@ -79,7 +79,7 @@ class RegionalAccountsOfficeController extends Controller
 
         $rao->update($data);
 
-        AuditLog::log('RAO_UPDATED', "আঞ্চলিক হিসাব দপ্তর '{$rao->name_bn}' (কোড: {$rao->code}) তথ্য হালনাগাদ করা হয়েছে।", $rao);
+        AuditLog::log('RAO_UPDATED', "আঞ্চলিক হিসাব দপ্তর '{$rao->name_bn}' (কোড: {$rao->code}) তথ্য হালনাগাদ করা হয়েছে।");
 
         return redirect()->route('raos.index')->with('success', "আঞ্চলিক হিসাব দপ্তর '{$rao->name_bn}' এর তথ্য সফলভাবে সংরক্ষণ করা হয়েছে।");
     }
@@ -114,7 +114,7 @@ class RegionalAccountsOfficeController extends Controller
             BankAccount::whereIn('id', $selectedBaIds)->update(['regional_accounts_office_id' => $rao->id]);
         }
 
-        AuditLog::log('RAO_ASSIGNMENT_UPDATED', "'{$rao->name_bn}' দপ্তরে কস্ট সেন্টার ও ব্যাংক হিসাবের ম্যাপিং হালনাগাদ করা হয়েছে।", $rao);
+        AuditLog::log('RAO_ASSIGNMENT_UPDATED', "'{$rao->name_bn}' দপ্তরে কস্ট সেন্টার ও ব্যাংক হিসাবের ম্যাপিং হালনাগাদ করা হয়েছে।");
 
         return redirect()->route('raos.index')->with('success', "'{$rao->name_bn}' এর অধীনে কস্ট সেন্টার ও ব্যাংক হিসাবের অ্যাসাইনমেন্ট সফলভাবে সংরক্ষিত হয়েছে।");
     }
