@@ -1,0 +1,634 @@
+code,name,rao_code
+01102,Board Secteriate,140
+01103,Directorate of Public Relations,140
+01104,COOAC,140
+01105,"Printing Press, Dhaka",140
+01106,Chief Medical Officer,140
+01107,Directorate of Personnel,140
+01108,Directorate of Labour and Welfare,140
+01109,Trustee Board,140
+01110,Directorate of Organization and Method,140
+01111,Directorate of Enquiry and Descipline,140
+01112,Directorate of Estate and Transport,140
+01113,Directorate of Security and Investigation,140
+01114,Directorate of Finance,140
+01115,Directorate of Audit,140
+01116,Directorate of Purchase,140
+01117,"Chief Engineer, Company Affairs",140
+01118,"Director, IPP-3",140
+01119,"Chief Engineer, Planning and Design",140
+01120,Directorate of System Planning,140
+01121,Directorate of Project Planning,140
+01122,Directorate of Design & Inspection I,140
+01123,Directorate of Design & Inspection II,140
+01124,Directorate of Programme,140
+01125,Directorate of Renewable Energy and R&D,140
+01126,"SE, System Protection and Testing Commissioning",140
+01127,Directorate of Electrical Equipment,140
+01128,Controller Office,140
+01129,"Deputy Director, Clearance & Movement, Dhaka",140
+01130,"Chief Engineer, Civil Works",140
+01131,Directorate of Design & Inspection III,140
+01132,"Civil Construction Division 1, Dhaka",140
+01133,"Chief Engineer, Generation",140
+01134,"Directorate of Training & Career Development,Dhaka",140
+01136,"Chief Engineer, P.S.C",140
+01137,Directorate of SBU,140
+01138,Directorate of Accounts,140
+01139,"Deputy Director, Diesel Generation",140
+01140,"CIVIL-1, CONTRACTOR",140
+01141,COOAC Pension,140
+01142,COOAC SD,140
+01143,RAO COOAC Misc A/c,140
+01144,Welfare Fund,140
+01145,Estate & Transport,140
+01202,"Computer Centre, Dhaka",140
+01203,G.M. Com. Operation,140
+01204,"SE, Energy Auditing Unit, Dhaka",140
+01301,Benevolent Fund,140
+01302,Central Group Life Insurance Claim,140
+01303,Officer Group Insurance,140
+01304,Walfare & Benevolent A/C,140
+01305,FDR Accounts Trustee Board,140
+02102,GSBU,139
+02106,"PC Pole Construction Plant, BPDB, Aricha(Rev)",139
+02107,"PC Pole Construction Plant, BPDB, Aricha(Misc)",139
+02202,Contract & Consultant Administration,139
+02203,Directorate of Accounts,139
+02204,"General Manager, Training",139
+02205,"RAO, P&CO, Dhaka",139
+02206,Directorate of Coal Power Generation,139
+02207,Directorate of SBU,139
+02208,"Chief Engineer, Private Generation (IPP/ PPP)",139
+02209,"Director, IPP Cell-1",139
+02210,"Director, IPP Cell-2",139
+02211,"Chief Engineer, Services",139
+02212,Directorate of Civil Works,139
+02213,"Civil Construction Division 2, Dhaka",139
+02214,"Chief Engineer, Distribution Project",139
+02215,"Regional Civil Construction Division, Mymensingh",139
+02216,"Chief Engineer, Power Station Construction",139
+02217,"Directorate of Pre-Paid Metering System, Dhaka",139
+02218,"Energy Auditing Unit Division, Dhaka",139
+02219,"SE, Consumer Affairs",139
+02222,"General Manager, Commercial Operation, Dhaka",139
+02223,"RAO, P&Co (Pension)",139
+02224,"RAO, P&Co (Miscellenious)",139
+02225,"RAO, P&Co (SD)",139
+02226,Directorate of Organization and Method,139
+02227,"Directorate of Training & Career Development,Dhaka",139
+02228,E-GP (Directorate of Civil Works),139
+02229,System Protection & Testing Commission,139
+02230,Directorate of Finance,139
+02231,"Controller, Accounts & Finance",139
+02232,"SE, Energy Auditing Unit-2, Dhaka",139
+02700,CPAAC(Central Payment Accounts & Adjustment Cell),138
+03102,"Regional Training Centre, Tongi",487
+03103,"Central Stores Depo, Tongi",487
+03104,"RAO, Tongi Power Station",487
+03105,Tongi 80 MW Power Station,487
+03106,"Central Equipment Repairing Shop, Tongi",487
+03107,"Zonal Repairing Shop, Tongi",487
+03108,"Regional Accounting Office(RCA), Tongi",487
+03109,"Regional Accounting Office(Pension), Tongi",487
+03110,"Regional Accounting Office(SBU), Tongi",487
+04102,"Engineering Academy, Kaptai",160
+04103,"RAO, Kaptai Power Station",160
+04104,"Kornafuly Hydro Power Station, Kaptai",160
+04202,"ES, Kaptai",160
+04203,"ES, Kaptai, Collection",160
+05102,Kutubdia 1000KW Wind Battery Hybrid Power Plant,141
+05103,"ESU, Kutubdia",141
+05104,DD C&M Generation,141
+05105,Sandip Generation,141
+05202,"Training Academy, Cox's Bazar",141
+05203,"Training Centre, Chittagong",141
+05204,"Deputy Director, Stores, Fouzdarhat, Chittagong",141
+05205,"Directorate of Clerance & Movement, Chittagong",141
+05206,"Deputy Director, Clearance & Movement, Chittagong",141
+05207,"Energy Auditing Unit Division-1, Chittagong",141
+05208,"Energy Auditing Unit Division-2, Chittagong",141
+05209,"Energy Auditing Unit Division-3, Chittagong",141
+05210,"Chief Engineer, Southern Zone, Chittagong",141
+05211,"Regional Civil Construction Division, Chittagong",141
+05212,"Regional Repairing Workshop, Chittagong",141
+05213,"RAO, P&D, Chittagong- COLLECTION",141
+05214,"O&M Circle, Chittagong (North)",141
+05215,"Dy.Director Generation Desiel, Chittagong",141
+05216,"O&M Circle, Rangamati",141
+05217,"O&M Circle, Chittagong (South)",141
+05218,"RAO, P&D, Chittagong- DEPOSIT WORK",141
+05219,"S&D Division, Mohra",141
+05220,"S&D Division,Barabkunda",141
+05221,"Distribution Division,Patiya",141
+05222,"ES, Satkania",141
+05223,"ES, Dohazari",141
+05224,"Distribution Division,Cox's Bazar",141
+05225,"ES, Chokoria",141
+05226,"ESU, Ramu",141
+05227,"ESU, Lama",141
+05228,"ESU, Kutubdia",141
+05229,"ES, Sandip",141
+05230,"Distribution Division, Rangamati",141
+05231,"ESU, Betbunia",141
+05232,"ESU, Marissha",141
+05233,"Distribution Division,Khagrachari",141
+05234,"ESU, Matiranga",141
+05235,"ESU, Dighinala",141
+05236,"ESU, Manikchari",141
+05237,"ESU, Mohalchari",141
+05238,"ESU, Ramgarh",141
+05239,"ESU, Panchari",141
+05240,"Distribution Division, Bandarban",141
+05241,Ruma E/S,141
+05242,Thanchi,141
+05243,Rowangchori E/S,141
+05244,"S&D Division, Fauzderhat",141
+05245,"S&D Division, Hathazari",141
+05246,"Additional Director( Com. Opera),S-Z,Chtg",141
+05247,Distribution Division-Hathazari - Revenue,141
+05248,Sales & Dist. Div. Mohara - Revenue,141
+05249,Distribution Division- Rangamati - Revenue,141
+05250,Betbunia Electric Supply - Revenue,141
+05251,Marishya Electric Supply - Revenue,141
+05252,Distribution Division-Fouzdarhat - Revenue,141
+05253,Sandwip Electric Supply - Revenue,141
+05254,Distribution Division-Barabkunda - Revenue,141
+05255,Distribution Division-Khagrachari - Revenue,141
+05256,Ramghar Electric Supply - Revenue,141
+05257,Matiranga Electric Supply - Revenue,141
+05258,Mahalchari Electric Supply - Revenue,141
+05259,Panchari Electric Supply - Revenue,141
+05260,Manikchari Electric Supply - Revenue,141
+05261,Dighinala Electric Supply - Revenue,141
+05262,Distribution Division-Patiya - Revenue,141
+05263,Dohazari Electric Supply - Revenue,141
+05264,Satkania Electric Supply - Revenue,141
+05265,Distribution Division-Bandarban - Revenue,141
+05266,Ruma Electric Supply - Revenue,141
+05267,Thanci Electric Supply - Revenue,141
+05268,RowanchariElectric Supply - Revenue,141
+05269,Distribution Division-Cox's Bazar - Revenue,141
+05270,Ramu Electric Supply - Revenue,141
+05271,Chakaria Electric Supply - Revenue,141
+05272,Lama Electric Supply - Revenue,141
+05273,Kutubdia Electric Supply - Revenue,141
+05274,Distribution Division-Hathazari - Deposit,141
+05275,Sales & Dist. Div. Mohara - Deposit,141
+05276,Distribution Division- Rangamati - Deposit,141
+05277,Betbunia Electric Supply - Deposit,141
+05278,Marishya Electric Supply - Deposit,141
+05279,Distribution Division-Fouzdarhat - Deposit,141
+05280,Sandwip Electric Supply - Deposit,141
+05281,Distribution Division-Barabkunda - Deposit,141
+05282,Distribution Division-Khagrachari - Deposit,141
+05283,Ramghar Electric Supply - Deposit,141
+05284,Matiranga Electric Supply - Deposit,141
+05285,Mahalchari Electric Supply - Deposit,141
+05286,Panchari Electric Supply - Deposit,141
+05287,Manikchari Electric Supply - Deposit,141
+05288,Dighinala Electric Supply - Deposit,141
+05289,Distribution Division-Patiya - Deposit,141
+05290,Dohazari Electric Supply - Deposit,141
+05291,Satkania Electric Supply - Deposit,141
+05292,Distribution Division-Bandarban - Deposit,141
+05293,Ruma Electric Supply - Deposit,141
+05294,Thanci Electric Supply - Deposit,141
+05295,RowanchariElectric Supply - Deposit,141
+05296,Distribution Division-Cox's Bazar - Deposit,141
+05297,Ramu Electric Supply - Deposit,141
+05298,Chakaria Electric Supply - Deposit,141
+05299,Lama Electric Supply - Deposit,141
+05300,Kutubdia Electric Supply - Deposit,141
+05301,"RAO,P&D ,Chittagong - Overhead",141
+05302,"RAO,P&D ,Chittagong - Contractor",141
+05303,"Deputy Director, Clearance & Movement,CTG- Revenue",141
+05304,"RAO,P&D ,Chittagong - Pension",141
+05305,"Deputy Director, C & M,CTG- Development",141
+05306,SPC Chittagong,141
+05307,O&M Circle Cox's Bazar,142
+06202,"SCADA Maint/System Control Centre, Chittagong",142
+06203,"PC Pole Construction Plant, Chittagong",142
+06204,"Computer Centre, Chittagong",142
+06205,"RAO, CES, Chittagong- DEPOSIT WORK",142
+06206,"O&M Circle, Chattro-Metro (East)",142
+06207,"O&M Circle,Chattro-Metro (West)",142
+06208,"RAO, CES, Chittagong- COLLECTION",142
+06209,"S&D Division, Stadium",142
+06210,"S&D Division, Sholoshahar, ctg",142
+06211,"S&D Division, Bakulia",142
+06212,"S&D Division, Madarbari",142
+06213,"S&D Division, Kalurghat",142
+06214,"S&D Division,Agrabad",142
+06215,"S&D Division, Khulshi",142
+06216,"S&D Division, Pahartali",142
+06217,"S&D Division, Halishahar",142
+06218,"S&D Division, Newmooring",142
+06219,"S&D Division, Rampur",142
+06220,"S&D Division, Patharghata",142
+06221,"RAO, CES, CTG Overhead",142
+06222,RAO CES (Contractor Account Revenue ),142
+06223,RAO CES (Contractor SD),142
+06224,RAO CES (Pension),142
+06226,"S & D- Agrabad, Collection",142
+06227,"S & D - Stadium, Collection",142
+06228,"S & D - Sholoshohor , Collection",142
+06229,"S & D - Bakalia, Collection",142
+06230,"S & D -  Pahartali, Collection",142
+06231,"S & D -  Patharghata, Collection",142
+06232,"S & D -  Halishohor, Collection",142
+06233,"S & D -  Kalurghat, Collection",142
+06234,"S & D -  Khulshi, Collection",142
+06235,"S & D - Madarbari, Collection",142
+06236,"S & D - Rampur, Collection",142
+06237,"S & D - Newmooring, Collection",142
+06238,"RAO, CES, Regional Collection",142
+06239,"S & D - Muradpur, Collection",142
+06240,S & D - Muradpur,142
+06241,"S & D- Agrabad, D/W",142
+06242,"S & D - Stadium, D/W",142
+06243,"S & D - Sholoshohor , D/W",142
+06244,"S & D - Bakalia, D/W",142
+06245,"S & D -  Pahartali, D/W",142
+06246,"S & D -  Patharghata, D/W",142
+06247,"S & D -  Halishohor, D/W",142
+06248,"S & D -  Kalurghat, D/W",142
+06249,"S & D -  Khulshi, D/W",142
+06250,"S & D - Madarbari, D/W",142
+06251,"S & D - Rampur, D/W",142
+06252,"S & D - Newmooring, D/W",142
+06253,"S & D - Muradpur, D/W",142
+06260,"System Protection & Testing Comis. Cell, Ctg.",142
+07102,"Training Centre, Rajshahi",1026
+07103,Chapainababganj 100 MW HFO,1026
+07104,Santahar 50 MW Peaking Power Station,1026
+07105,Katakhali 50 MW Power Station,1026
+07106,"RAO, Katakhali, Rajshahi",1026
+07107,"RAO-Pension, Katakhali, Rajshahi",1026
+07108,Rental-Amnura 50MW HFO,1026
+07109,Rental-Katakhali 50 MW Power Station,1026
+07202,"Energy Auditing Unit Division, Rajshahi",1026
+07203,Rev Coll-Chapainobabgong 100MW,1026
+08102,"Training Centre, Ghorashal",157
+08103,"Unit 1st-2nd, Ghorashal Power Station",157
+08104,"Unit Repowered 3rd,Ghorashal Power Station",157
+08105,"Unit Repowered 4th,Ghorashal Power Station",157
+08106,"Unit 5th -6th ,Ghorashal Power Station",157
+08107,"Unit 7th, Ghorashal Power Station",157
+08108,"RAO, Ghorashal Power Station",157
+08202,"5TH-6TH UNIT, GHORASHAL POWER STATION (REV. COLL.)",157
+09102,"Deputy Director, Stores, Khulna",162
+09103,"Deputy Director, Clearance & Movement, Khulna",162
+09104,"RAO, Khulna Power Station",162
+09105,"Clearing & Movement,Khulna",162
+09106,"Chief Engineer,Khulna Power Station",162
+09107,Faridpur 50 MW Peaking Power Station,162
+09108,Gopalganj 100 MW Peaking Power Station,162
+09109,"CD VAT Development, Khulna",162
+09110,Khulna 330MW PS,162
+09202,"Energy Auditing Unit Division, Jessore",162
+09203,"Energy Auditing Unit Division, Khulna",162
+10102,"Deputy Director, Stores, Ishurdi",161
+10103,Bheramara 20 MW Power Station,161
+10104,"RAO, Bheramara Power Station",161
+11102,Rangpur  20 MW GTPS,150
+11103,"RAO, Rangpur Power Station",150
+11104,Syedpur 20 MW GTPS,150
+11105,Syedpur Desiel PS,150
+11106,Syedpur 150MW Simple Cycle Power Plant,150
+11202,"Energy Auditing Unit Division, Rangpur",150
+11203,"Energy Auditing Unit Division, Bogra",150
+11204,"PC Poll, Saidpur",150
+12102,Baghabari 171 Power Station,164
+12103,Baghabari 50 MW Peaking Power Plant,164
+12104,"RAO, Baghabari Power Station",164
+12105,Bera 70 MW Power Station,164
+12202,"Rev Coll, Baghabari PS 171MW",164
+12203,"Rev Coll, Baghabari PS 50MW",164
+12204,"Rev Coll, Bera PS 70MW",164
+13102,Barishal 40 MW GT Power Station,152
+13103,"RAO, Barishal Power Station",152
+13104,"Diesel Power Station, Bhola",152
+13202,"Energy Auditing Unit Division, Barishal",152
+14102,"Sylhet 20 MW Power Station,Kumargaon",149
+14103,Sylhet 225 MW CCPS,149
+14202,"Energy Auditing Unit Division, Sylhet",149
+14203,"Chief Engineer, Distribution Zone, Sylhet",149
+14204,"RAO, Sylhet- COLLECTION",149
+14205,"O&M Circle, Sylhet",149
+14206,"RAO, Sylhet- DEPOSIT WORK",149
+14207,"O&M Circle, Moulavibazar",149
+14208,"S&D Division-3, Sylhet",149
+14209,"S&D Division-4, Sylhet",149
+14210,"S&D Division-5, Sylhet",149
+14211,"Distibution  Division, Sylhet-0",149
+14212,"ESU, Jaintapur",149
+14213,"ESU, Derai",149
+14214,"S&D Division, Chatak",149
+14215,"S&D Division-2, Sylhet",149
+14216,"Distribution Division, Moulavibazar",149
+14217,"S&D Division, Kulaura",149
+14218,"ESU, Jagannathpur",149
+14219,"S&D, Sunamgonj",149
+14220,"S&D Division-1, Sylhet",149
+14221,"RAO, Sylhet- Establishment",149
+14222,"RAO, Sylhet Drawing",149
+14223,"DIstribution zone, Sylhet, SPC",149
+14224,"225 MW, CCPP, Sylhet, SBU",149
+14225,"RAO, Sylhet, Pension",149
+14226,"S&D-1, Collection",149
+14227,"S&D-3, Collection",149
+14228,"S&D-4, Collection",149
+14229,"S&D-5, Collection",149
+14230,"S&D Sunamgonj, Collection",149
+14231,"S&D Moulavibazar, Collection",149
+14232,"S&D Chatak, Collection",149
+14233,"S&D Kulaura, Collection",149
+14234,"ESU Derai, Collection",149
+14235,"ESU Jagannathpur, Collection",149
+14236,"ESU Jaintapur, Collection",149
+14237,"ESU Juri, Collection",149
+14238,"ESU Juri, Kulaura",149
+14239,"S&D-2, Deposit Work",149
+14240,"S&D-3, Deposit Work",149
+14241,"S&D-4, Deposit Work",149
+14242,"S&D-5, Deposit Work",149
+14243,"S&D Sunamgonj, Deposit Work",149
+14244,"S&D Moulavibazar, Deposit Work",149
+14245,"S&D Chatak, Deposit Work",149
+14246,"S&D Kulaura, Deposit Work",149
+14247,"ESU Derai, Deposit Work",149
+14248,"ESU Jagannathpur, Deposit Work",149
+14249,"ESU Jaintapur, Deposit Work",149
+14250,"ESU Juri, Deposit Work",149
+14251,"S&D-2, Collection",149
+14252,"S&D-1,Deposit Works",149
+14253,PBS Handover Opening,149
+15102,Fenchuganj 90 MW PS,163
+15103,"RAO, Fenchuganj Power Station",163
+16102,Chandpur 150 MW Power Station,568
+16103,"RAO-OH, Chandpur",568
+16202,"S&D Division, Chandpur",568
+16203,"S&D Chandpur, Collection",568
+16204,"S&D Chandpur, Deposit Work",568
+16205,RAO-Collection Chandpur,568
+17102,Titas(Daudkandi) 50 MW Peaking Power Plant,156
+17103,210 MW STPS,156
+17104,"RAO, Siddhiganj Power Station",156
+17202,"210 MW STPS, REV COLLECTION",156
+18102,"Chittagong Power Station, Raozan",154
+18103,"RAO, Chittagong Power Station, Raozan",154
+18104,Hathazari 100 MW Peaking PP,154
+18105,"RAO, CPS, Pension",154
+19102,Dohazari-Kalias 100 MW Peaking PP,159
+19103,"RAO, Shikalbaha Power Sstation",159
+19104,Shikalbaha 225 MW Power Station,159
+19105,Shikalbaha  Power Station,159
+19106,Shikalbaha 150 MW Peaking Power Station,159
+19107,"RAO-Pension, Shikalbaha Power Sstation",159
+19108,Shikalbaha-Berge Mountain PP(opening),159
+20102,Shahjibazar  Power Station (60 MW),158
+20103,Shahjibazar100 MW GT Power Station,158
+20104,Shahjibazar 330 Power Station,158
+20105,"RAO, Shahjibazar Power Station",158
+20109,"RAO, Pension, Shahjibazar Power Station",158
+20202,"S&D, Hobigonj, Drawings",158
+20203,"Rev Coll. S & D, Hobigonj",158
+20204,"Deposit Works-S & D, Hobigonj",158
+21102,Barapukuria 300MW Coal fired thermal Power Station,165
+21103,"RAO, Barapukuria Power Station",165
+21104,Barapukuria 275MW Coal fired thermal Power Station,165
+22102,Bhola 225 MW CCPS,1027
+22103,"RAO, Bhola Power Station",1027
+22202,Revenue Collection- Bhola 225MW,1027
+23202,"Energy Auditing Unit Division, Comilla",147
+23203,"Computer Centre, Comilla",147
+23204,"Chief Engineer, Distribution Zone, Comilla",147
+23205,"RAO, Comilla- Collection",147
+23206,"O&M Circle, Comilla",147
+23207,"RAO, Comilla- Deposit Work",147
+23208,"ESU,Burichang, Comilla",147
+23209,"S&D Division-2, Comilla",147
+23210,"ESU, Chaddagram, Comilla",147
+23211,"S&D Division-3, Comilla",147
+23212,"S&D Division, Daulatganj",147
+23213,"S&D Division-1, Brahmanbaria",147
+23214,"S&D Division-2, Brahmanbaria",147
+23215,"S&D Division, Ashuganj",147
+23216,"S&D Division, Sarail",147
+23217,"S&D Division-1, Comilla",147
+23218,"RAO,Comilla-Overhead",147
+23219,"RAO, Comilla-Pension",147
+23220,"RAO, Comilla- CONTRACTOR",147
+23222,"ESU, Chaddagram, Comilla- Collection",147
+23223,"S&D Division-3, Comilla- Collection",147
+23224,"S&D Division-3, Comilla- Deposit work",147
+23225,"S&D Division, Daulatganj- Deposit work",147
+23226,"S&D Division, Daulatganj- Collection",147
+23227,"S&D Division-1, Brahmanbaria- collcetion",147
+23228,"S&D Division-1, Brahmanbaria- Deposit work",147
+23229,"S&D Division-2, Brahmanbaria- Deposit work",147
+23230,"S&D Division-2, Brahmanbaria- Collection",147
+23231,"S&D Division, Sarail- collection",147
+23232,"S&D Division, Sarail- Deposit work",147
+23233,"S&D Division-1, Comilla- collection",147
+23234,"S&D Division-1, Comilla- Deposit work",147
+23235,"S&D Division-2, Comilla- collection",147
+23236,"S&D Division-2, Comilla- Deposit work",147
+23237,"S&D Division, Ashugong- collection",147
+23238,"S&D Division, Ashugong- Deposit work",147
+23239,"ESU, Burichang, Comilla- Collection",147
+23241,Grid Maintance Division(GMD)Cumilla,147
+23242,"RAO, Comilla-Contractor Security",147
+233221,"RAO, Comilla-SPC",147
+24102,"ESU,Hatia-GENERATION",148
+24202,"O&M Circle, Noakhali",148
+24203,"RAO, Noakhali- Collection",148
+24204,"RAO, Noakhali- Deposit Work",148
+24205,"Distribution Division, Feni",148
+24206,"S&D Division, Chaumuhini",148
+24207,"S&D Division,Laxmipur",148
+24208,"ESU, Bashurhat",148
+24210,"Distribution Division, Noakhali",148
+24211,"RAO,NOAKHALI (OVERHEAD)",148
+24212,"RAO, PENSION",148
+24213,"RAO, NOAKHALI (Contractor)",148
+24214,RAO. NOAKHALI (Contractor SD),148
+24215,"Distribution Division, Noakhali - Collection",148
+24216,"Distribution Division, Feni - Collection",148
+24217,"S&D Division,Laxmipur - Collection",148
+24218,"S&D Division, Chaumuhini - Collection",148
+24219,"ESU, Bashurhat - Collection",148
+24220,"ESU,Hatia  - Collection",148
+24221,"Distribution Division, Noakhali - Deposit Work",148
+24222,"Distribution Division, Feni - Deposit Work",148
+24223,"S&D Division,Laxmipur - Deposit Work",148
+24224,"S&D Division, Chaumuhini - Deposit Work",148
+24225,"ESU, Bashurhat - Deposit Work",148
+24226,"ESU,Hatia  - Deposit Work",148
+25202,"Energy Auditing Unit Division, Mymensingh",144
+25203,"Chief Engineer,Distribution Central Zone,Mymensing",144
+25204,"RAO, Mymensingh",144
+25205,"O&M Circle-1, Mymensingh",144
+25206,"RAO, Mymensingh- DEPOSIT WORK",144
+25207,"ESU, Fulbaria",144
+25208,"ESU, Muktagacha",144
+25213,"S&D Division-2, South, Mymensingh",144
+25214,"S&D Division,Trishal",144
+25215,"S&D Division, Bhaluka",144
+25216,"S&D Division, Gafargaon",144
+25217,"Zonal Civil Construction Division, PDB, Mymensingh",144
+25229,"S&D Division, Jamalpur",144
+25230,"S&D Division, Sharishabari",144
+25231,"Distribution, Central Zone, PDB, Mymensingh-SPC",144
+25233,"Commercial Operation, Central Zone, Mymensingh",144
+25234,"S&D Division-1, North, Mymensingh",144
+25235,"RAO, BPDB, Mymensingh- GPF",144
+25236,"RAO, BPDB, Mymensingh- Pension",144
+25237,"RAO, BPDB, Mymensingh- Contractor",144
+25238,"RAO, BPDB, Mymensingh- Contractor security",144
+25239,"RAO, BPDB, Mymensingh- MISC. Income",144
+25240,"RAO, BPDB, Mymensingh- Regional Consumer Security",144
+25241,"RAO, BPDB, Mymensingh- Regional Collection",144
+25242,"O&M Circle, BPDB, Jamalpur",144
+25243,"S&D Division-1, North, Mymensingh - Collection",144
+25244,"S&D Division-2, South, Mymensingh - Collection",144
+25245,"S&D Division,Trishal - Collection",144
+25246,"S&D Division, Bhaluka - Collection",144
+25247,"S&D Division, Gafargaon - Collection",144
+25248,"ESU, Fulbaria - Collection",144
+25249,"ESU, Muktagacha - Collection",144
+25250,"S&D Division, Jamalpur - Collection",144
+25251,"S&D Division, Sharishabari - Collection",144
+25252,"S&D Division-1, North, Mymensingh - Deposit Work",144
+25253,"S&D Division-2, South, Mymensingh - Deposit Work",144
+25254,"S&D Division,Trishal - Deposit Work",144
+25255,"S&D Division, Bhaluka - Deposit Work",144
+25256,"S&D Division, Gafargaon - Deposit Work",144
+25257,"ESU, Fulbaria - Deposit Work",144
+25258,"ESU, Muktagacha - Deposit Work",144
+25259,"S&D Division, Jamalpur - Deposit Work",144
+25260,"S&D Division, Sharishabari - Deposit Work",144
+26202,"O&M Circle, Tangail",143
+26203,"RAO, Tangail- Overhead",143
+26204,"RAO, Tangail- Deposit Work",143
+26205,"S&D Division-2, Tangail",143
+26206,"S&D Division-3, Tangail",143
+26207,"S&D Division, Shakhipur",143
+26208,"S&D Division, Bhuapur",143
+26209,"S&D Division, Ghatail",143
+26210,"S&D Division, Kalihati",143
+26211,"S&D Division-1, Tangail",143
+26212,"RAO, Tangail- Collection",143
+26213,"RAO, Tangail-Contractor",143
+26214,"S & D Division-1, Tangail, Revenue Collection",143
+26215,"S & D Division-1, Tangail, Deposit Work",143
+26216,"S & D Division-2, Tangail, Revenue Collection",143
+26217,"S & D Division-2, Tangail, Deposit Work",143
+26218,"S & D Division-3, Tangail, Revenue Collection",143
+26219,"S & D Division-3, Tangail, Deposit Work",143
+26220,"S & D Division Shakhipur, Revenue Collection",143
+26221,"S & D Division Shakhipur, Deposit Work",143
+26222,"S & D Division Bhuapur, Revenue Collection",143
+26223,"S & D Division Bhuapur, Deposit Work",143
+26224,"S & D Division Ghatail, Revenue Collection",143
+26225,"S & D Division Ghatail, Deposit Work",143
+26226,"S & D Division Kalihati, Revenue Collection",143
+26227,"S & D Division Kalihati, Deposit Work",143
+26228,"RAO, Tangail, Pension",143
+26229,"RAO, Tangail, Contractor Security",143
+26230,"RAO, Tangail, Miscellaneous",143
+26231,"EAU, Tangail",143
+29201,"RAO, Shambhugonj, Mymensingh- Collection",143
+29202,"O&M Circal-2,Mymensingh",145
+29203,"ESU, Jhinaigati",145
+29204,"ESU, Nalitabari",145
+29205,"ESU, Nakla",145
+29206,"S&D Division, Sherpur",145
+29207,"ESU, Sribordi",145
+29208,"S&D Division-3, Mymensingh",145
+29209,"S&D Division, Bajitpur",145
+29210,"S&D Division, Bhairab",145
+29211,"S&D Division, Kishorgonj",145
+29212,"ESU, Kuliarchar",145
+29213,"ESU, Shimulkandi",145
+29214,"S&D Division, Netrokona",145
+29215,"ESU, Ishwarganj",145
+29216,"ESU, Haluaghat",145
+29217,"ESU, Gauripur",145
+29218,"S&D Division, Fulpur",145
+29219,"RAO, Shambhugonj ,Contractor",145
+29220,"RAO, Shambhugonj , Misc",145
+29221,"RAO, Shambhugonj ,Consumer SD",145
+29222,"RAO, Shambhugonj , Cont Security",145
+29223,"RAO, Shambhugonj ,Deposit Work",145
+29224,RAO Shambhugonj  (GPF & Others),145
+29225,RAO Shambhugonj  (Estb),145
+29226,"RAO, Shambhugonj , Pension",145
+29227,S&D Division Kishorgonj(Collection),145
+29228,ESU Kuliarchar  (Collection),145
+29229,S&D Division Bajitpur (Collection),145
+29230,S&D DIVISION BHAIRAB-Collection,145
+29231,ESU SHIMULKANDI  (Collection),145
+29232,ESU ISHWARGONJ  (Collection),145
+29233,ESU Gouripur (Collection),145
+29234,S&D Division Netrakona (Collection),145
+29235,S&D Division Fulpur (Collection),145
+29236,ESU Haluaghat(Collection),145
+29237,ESU Sribordi (Collection),145
+29238,S&D Division Sherpur (Collection),145
+29239,ESU Jhinaigati (Collection),145
+29240,ESU Nalitabari (Collection),145
+29241,ESU Nakla (Collectio,145
+29242,"S&D Division-3,Mymensingh (Collection)",145
+29243,"S&D Division, Sherpur - Deposit Work",145
+29244,"S&D Division-3, Mymensingh - Deposit Work",145
+29245,"S&D Division, Bajitpur - Deposit Work",145
+29246,"S&D Division, Bhairab - Deposit Work",145
+29247,"S&D Division, Kishorgonj - Deposit Work",145
+29248,"S&D Division, Netrokona - Deposit Work",145
+29249,"S&D Division, Fulpur - Deposit Work",145
+30102,"RAO, Bibiyana Power Station",636
+30103,"Bibiyana-3, 400 MW CCPP",636
+30104,"Bibiyana-South, 400 MW CCPP",636
+30105,"RAO Bibiyana, Drawings",636
+31101,"RAO,Cox'sbazar(stb)",151
+31102,"RAO,Cox'sbazar(Misc)",151
+31103,"RAO,Cox'sbazar(Contr)",151
+31104,"RAO,Cox'sbazar(SD)",151
+31105,"Dir, Training A, Cox's Bazar",151
+31106,Dist. Div.-Cox's Bazar,151
+31107,S&D Chakaria,151
+31108,Ramu E.S,151
+31109,Lama E.S,151
+31110,Kutubdia E.S,151
+31111,O&M Cox'sbazar,151
+PR_01,"PD, IVVR Phase II Project",
+PR_02,PD(ACE) CTG-Khulna 1300*2 MW Coal Power Project,
+PR_03,"PD, Conversion of Sylhet 150 MW to 225 MW CCPP Pro",
+PR_04,"PD, Syedpur 150 MW HFO PP Project",
+PR_05,"PD(CE), Ghorashal 4th Unit Repowering CCPP",
+PR_06,"PD(CE), Ghorashal 3rd Unit Repowering CCPP",
+PR_07,"PD(CE), Khulna 330 MW Duel Fuel CCPP Project",
+PR_08,PD(ACE) Raozan 400 MW CCPP Project,
+PR_09,"PD, Bibiana 3, 400 MW CCPS Project",
+PR_10,"PD, Bibiana South, 400 MW CCPS Project",
+PR_11,"2X600-700 MW USC Coal Based Unit-4 Proj, Moheshkha",
+PR_12,"Three Hill Tracks Dist PDMD Project, Rangamati",
+PR_13,"Pre-Paid Metering Project, Comilla-Mymensing Zone",
+PR_14,"PD(CE), Power Dist Dev Proj.Phase-2, Ctg.",
+PR_15,"PD(CE), Power Dist Dev Proj. Ctg.",
+PR_156,Smart Pre-Payment Meter in All Zones of BPDB,
+PR_157,Electrification at Bhasanchar of Noakhali District,
+PR_158,Const of 50 MWp (DC) Solar Photovoltaic Grid PP,
+PR_16,"PD(CE), Power Dist Dev Proj. Mymensing",
+PR_18,"PD(CE), Power Dist Dev Proj. Comilla",
+PR_19,"PD(CE), Power Dist Dev Proj. Sylhet",
+PR_22,Conversion of 2X35 MW Shahjibazar GT Power Plant t,
+PR_23,"PD(CE), Ghorashal 6th Unit Repowering CCPP",
+PR_24,Shahjibazar 100 MW Gas Turbine Power Plant Constru,
+PR_25,Land Acquisition for Moheskhali Power Hub Project,
+PR_26,Greater Chittagong Power Distribution Project  SCA,
+PR_27,Bangladesh Power Management Institute Construction,
+PR_28,Land Development & Boundary Wall Construction of B,
+PR_29,"100% Hatiya, Nijhum & Kutubdiya island",

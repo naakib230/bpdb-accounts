@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             ChartOfAccountsSeeder::class,
             RegionalAccountsOfficeSeeder::class,
             CostCenterSeeder::class,
+            CostCenterImportSeeder::class,
             BankAccountSeeder::class,
             UserSeeder::class,
             BudgetSeeder::class,
