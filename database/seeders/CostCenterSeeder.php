@@ -10,6 +10,9 @@ class CostCenterSeeder extends Seeder
 {
     public function run(): void
     {
+        // Demo CC-* cost centers have been permanently removed; real cost centers are seeded via CostCenterImportSeeder.
+        return;
+
         $raoMap = RegionalAccountsOffice::pluck('id', 'code')->toArray();
 
         $costCenters = [

@@ -27,6 +27,9 @@ class VoucherSeeder extends Seeder
 
         $ccHead = CostCenter::where('code', 'CC-101')->first();
         $ccGhorashal = CostCenter::where('code', 'CC-106')->first();
+        if (! $ccHead || ! $ccGhorashal) {
+            return;
+        }
 
         $bankSonali = BankAccount::where('bank_name', 'Sonali Bank PLC')->first();
         $bankJanata = BankAccount::where('bank_name', 'Janata Bank PLC')->first();

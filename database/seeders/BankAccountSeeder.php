@@ -19,6 +19,10 @@ class BankAccountSeeder extends Seeder
         $ctgCc   = CostCenter::where('code', 'CC-102')->first();
         $ghorashalCc = CostCenter::where('code', 'CC-106')->first();
 
+        if (! $dhakaCc && ! $ctgCc && ! $ghorashalCc) {
+            return;
+        }
+
         $bankAccounts = [
             [
                 'bank_name'           => 'Sonali Bank PLC',
